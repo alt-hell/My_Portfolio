@@ -1,0 +1,6 @@
+{
+  "name": "Sohail Ansari — Data Science & 3D Interactive Portfolio",
+  "description": "Interactive 3D WebGL portfolio for Sohail Ansari (alt-hell), Data Science Faculty and AI/ML Engineer, featuring custom GLSL shaders, morphing particle systems, magnetic cursor, and procedural Web Audio synthesis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
