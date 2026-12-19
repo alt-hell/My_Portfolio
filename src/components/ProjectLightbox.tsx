@@ -35,21 +35,27 @@ export function ProjectLightbox({ project, onClose }: ProjectLightboxProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="lightbox-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-[#090D1E]/92"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-[#090D1E]/75"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F152D] border border-[#F7F3EC]/16 shadow-[0_32px_90px_rgba(4,6,18,0.82)]"
+        className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl surface-plate"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 bg-[#0F152D]/96 border-b border-[#F7F3EC]/12">
-          <div className="flex items-center gap-2 text-xs text-[#C6C2D4] font-mono tabular-nums min-w-0">
+        <div
+          className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 border-b"
+          style={{
+            backgroundColor: 'var(--story-header)',
+            borderColor: 'var(--story-border)',
+          }}
+        >
+          <div className="flex items-center gap-2 text-xs font-mono tabular-nums min-w-0" style={{ color: 'var(--story-muted)' }}>
             <span className="truncate">{project.category}</span>
             {project.impactLabel && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#FF7A59] truncate">{project.impactLabel}</span>
+                <span className="truncate" style={{ color: 'var(--story-accent)' }}>{project.impactLabel}</span>
               </>
             )}
             <span aria-hidden="true">·</span>
@@ -60,7 +66,11 @@ export function ProjectLightbox({ project, onClose }: ProjectLightboxProps) {
             onClick={onClose}
             aria-label="Close project details"
             data-cursor="Close"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#F7F3EC]/20 text-[#F7F3EC] hover:border-[#FF7A59] hover:text-[#FF7A59] transition-colors shrink-0"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border transition-colors shrink-0"
+            style={{
+              borderColor: 'var(--story-border-strong)',
+              color: 'var(--story-ink)',
+            }}
           >
             <X className="h-4 w-4" />
           </button>
@@ -76,36 +86,34 @@ export function ProjectLightbox({ project, onClose }: ProjectLightboxProps) {
               onError={() => setImgFailed(true)}
               className="h-full w-full object-cover"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F152D] via-transparent to-transparent opacity-82" />
           </div>
         ) : (
           <div
-            className="flex items-end px-6 sm:px-10 py-10 border-b border-[#F7F3EC]/12"
-            style={{
-              background:
-                'radial-gradient(circle at 80% 25%, rgba(255, 122, 89, 0.2), transparent 52%), #0B1022',
-            }}
+            className="flex items-end px-6 sm:px-10 py-10 border-b"
+            style={{ borderColor: 'var(--story-border)', backgroundColor: 'var(--story-chip)' }}
           >
-            <p className="font-mono text-xs text-[#C6C2D4]">{project.repoName}</p>
+            <p className="font-mono text-xs" style={{ color: 'var(--story-muted)' }}>{project.repoName}</p>
           </div>
         )}
 
         {/* Content */}
         <div className="px-6 sm:px-10 py-8 space-y-8">
           <div className="space-y-3">
-            <h2 id="lightbox-title" className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F7F3EC]">
+            <h2 id="lightbox-title" className="text-3xl sm:text-4xl font-semibold tracking-tight" style={{ color: 'var(--story-ink)' }}>
               {project.title}
             </h2>
-            <p className="text-base leading-relaxed text-[#E3E0EA] max-w-2xl">{project.details}</p>
+            <p className="text-base leading-relaxed max-w-2xl" style={{ color: 'var(--story-ink-soft)' }}>
+              {project.details}
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[#F7F3EC]/12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t" style={{ borderColor: 'var(--story-border)' }}>
             <div className="space-y-3">
-              <h3 className="text-sm font-medium text-[#F7F3EC]">Key Engineering Highlights</h3>
-              <ul className="space-y-2.5 text-sm text-[#D6D2E0] leading-relaxed">
+              <h3 className="text-sm font-medium" style={{ color: 'var(--story-ink)' }}>Key Engineering Highlights</h3>
+              <ul className="space-y-2.5 text-sm leading-relaxed" style={{ color: 'var(--story-ink-soft)' }}>
                 {project.highlights.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1 w-1 rounded-full bg-[#FF7A59] shrink-0" aria-hidden="true" />
+                    <span className="mt-2 h-1.5 w-1.5 rounded-full shrink-0" style={{ backgroundColor: 'var(--story-accent)' }} aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -113,18 +121,24 @@ export function ProjectLightbox({ project, onClose }: ProjectLightboxProps) {
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-sm font-medium text-[#F7F3EC]">Technology Stack</h3>
-              <p className="text-sm text-[#D6D2E0] leading-relaxed">{project.stack.join(' · ')}</p>
+              <h3 className="text-sm font-medium" style={{ color: 'var(--story-ink)' }}>Technology Stack</h3>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--story-ink-soft)' }}>
+                {project.stack.join(' · ')}
+              </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-6 border-t border-[#F7F3EC]/12">
+          <div className="flex flex-wrap items-center gap-3 pt-6 border-t" style={{ borderColor: 'var(--story-border)' }}>
             <a
               href={project.githubUrl}
               target="_blank"
               rel="noreferrer"
               data-cursor="Open"
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg bg-[#F7F3EC] text-[#0B1022] hover:bg-[#FF7A59] hover:text-[#0B1022] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
+              style={{
+                backgroundColor: 'var(--story-accent)',
+                color: 'var(--story-accent-ink)',
+              }}
             >
               <Github className="h-4 w-4" />
               <span>View Repository</span>
@@ -135,7 +149,11 @@ export function ProjectLightbox({ project, onClose }: ProjectLightboxProps) {
                 target="_blank"
                 rel="noreferrer"
                 data-cursor="Open"
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg border border-[#F7F3EC]/24 text-[#F7F3EC] hover:border-[#FF7A59] hover:text-[#FF7A59] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg border transition-opacity hover:opacity-80 whitespace-nowrap shrink-0"
+                style={{
+                  borderColor: 'var(--story-border-strong)',
+                  color: 'var(--story-ink)',
+                }}
               >
                 <span>Live Demo</span>
                 <ArrowUpRight className="h-4 w-4" />

@@ -75,7 +75,7 @@ export function SpotlightCard({
         className="pointer-events-none absolute top-0 left-0 z-10 h-[380px] w-[380px] rounded-full opacity-0 transition-opacity duration-200"
         style={{
           background:
-            'radial-gradient(circle, rgba(255, 122, 89, 0.24) 0%, rgba(255, 122, 89, 0.07) 38%, transparent 70%)',
+            'radial-gradient(circle, var(--story-accent-soft) 0%, transparent 68%)',
         }}
       />
       <div className="relative z-20 flex h-full flex-col">{children}</div>

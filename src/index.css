@@ -4,25 +4,39 @@
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-twilight: #0B1022;
-  --color-surface: #111730;
-  --color-alabaster: #F7F3EC;
-  --color-mist: #C2BED0;
-  --color-sakura: #FF7A59;
-  --color-lantern: #F6B96E;
+}
+
+:root {
+  /* Initial Morning Story Tokens — dynamically interpolated smoothly on scroll by AnimeStoryStage */
+  --story-bg: #B6DDF8;
+  --story-ink: #121E38;
+  --story-ink-soft: #303E5C;
+  --story-muted: #4E5C7A;
+  --story-panel: rgba(255, 252, 247, 0.84);
+  --story-surface: rgba(255, 255, 255, 0.90);
+  --story-header: rgba(250, 252, 255, 0.82);
+  --story-chip: rgba(236, 242, 250, 0.92);
+  --story-border: rgba(18, 32, 62, 0.14);
+  --story-border-strong: rgba(18, 32, 62, 0.24);
+  --story-accent: #D95338;
+  --story-accent-soft: rgba(217, 83, 56, 0.16);
+  --story-accent-ink: #FFFCF8;
+  --story-shadow: 0 22px 54px rgba(10, 14, 34, 0.14);
+  --story-hero-shadow: 0 2px 18px rgba(255, 255, 255, 0.45);
 }
 
 @layer base {
   html {
-    background-color: #0B1022;
-    color: #F7F3EC;
+    background-color: var(--story-bg);
+    color: var(--story-ink);
     font-family: var(--font-display);
     overflow-x: clip;
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: #0B1022;
-    color: #F7F3EC;
+    background-color: var(--story-bg);
+    color: var(--story-ink);
     overflow-x: clip;
     min-height: 100vh;
   }
@@ -32,7 +46,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #FF7A59;
+    outline: 2px solid var(--story-accent);
     outline-offset: 3px;
   }
 }
@@ -69,28 +83,33 @@
   }
 }
 
-.hairline-rule {
-  border-color: rgba(247, 243, 236, 0.16);
-}
-
-/* High-contrast twilight reading surfaces — crisp legibility over animated 3D anime scenery */
+/* Adaptive reading surfaces synchronized with the Morning -> Twilight -> Midnight anime sky */
 .surface-plate {
-  background-color: rgba(11, 15, 32, 0.90);
-  border: 1px solid rgba(247, 243, 236, 0.15);
-  box-shadow: 0 20px 55px rgba(4, 6, 16, 0.55);
+  background-color: var(--story-surface);
+  border: 1px solid var(--story-border);
+  box-shadow: var(--story-shadow);
 }
 
 .reading-panel {
-  background-color: rgba(10, 14, 30, 0.84);
-  border: 1px solid rgba(247, 243, 236, 0.14);
-  box-shadow: 0 18px 48px rgba(4, 6, 16, 0.45);
+  background-color: var(--story-panel);
+  border: 1px solid var(--story-border);
+  box-shadow: var(--story-shadow);
+}
+
+.story-header {
+  background-color: var(--story-header);
+  border-bottom: 1px solid var(--story-border);
+}
+
+.story-divider {
+  border-color: var(--story-border);
 }
 
 .film-grain {
-  background-image: radial-gradient(rgba(247, 243, 236, 0.06) 1px, transparent 0);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
   background-size: 3px 3px;
 }
 
 .text-shadow-hero {
-  text-shadow: 0 3px 32px rgba(7, 10, 24, 0.92), 0 1px 10px rgba(7, 10, 24, 0.85);
+  text-shadow: var(--story-hero-shadow);
 }

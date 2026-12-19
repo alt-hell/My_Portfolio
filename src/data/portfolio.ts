@@ -1,7 +1,7 @@
-import sentineVisionImg from '../assets/images/sentine_vision_app_1797660605293.jpg';
-import dlStudioImg from '../assets/images/dl_studio_app_1797660606729.jpg';
-import aceifyImg from '../assets/images/aceify_app_1797660606591.jpg';
-import interviewIqImg from '../assets/images/interview_iq_app_1797660606709.jpg';
+import sentineVisionImg from '../assets/images/sentine_vision_anime_1797665425210.jpg';
+import dlStudioImg from '../assets/images/dl_studio_anime_1797665425729.jpg';
+import aceifyImg from '../assets/images/aceify_anime_1797665428550.jpg';
+import interviewIqImg from '../assets/images/interview_iq_anime_1797665430219.jpg';
 import avatarImg from '../assets/images/sohail_portfolio_photo.jpeg';
 
 export type ProjectCategory = 'All' | 'AI & Vision' | 'Data & ML' | 'Full-Stack' | 'SQL & BI';

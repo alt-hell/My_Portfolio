@@ -53,11 +53,11 @@ export function CustomCursor() {
         }
         if (ringRef.current) {
           ringRef.current.style.borderColor = el
-            ? 'rgba(255, 122, 89, 0.96)'
-            : 'rgba(247, 243, 236, 0.45)';
+            ? 'var(--story-accent)'
+            : 'var(--story-border-strong)';
           ringRef.current.style.backgroundColor = hoveredText
-            ? 'rgba(255, 122, 89, 0.16)'
-            : 'rgba(255, 122, 89, 0)';
+            ? 'var(--story-accent-soft)'
+            : 'transparent';
         }
       }
     };
@@ -177,7 +177,8 @@ export function CustomCursor() {
       <div
         ref={rippleRef}
         aria-hidden="true"
-        className="fixed top-0 left-0 z-[90] h-10 w-10 rounded-full border border-[#FF7A59] pointer-events-none opacity-0"
+        className="fixed top-0 left-0 z-[90] h-10 w-10 rounded-full border pointer-events-none opacity-0"
+        style={{ borderColor: 'var(--story-accent)' }}
       />
       {Array.from({ length: TRAIL_COUNT }).map((_, i) => (
         <div
@@ -186,23 +187,27 @@ export function CustomCursor() {
             trailRefs.current[i] = el;
           }}
           aria-hidden="true"
-          className="fixed top-0 left-0 z-[89] h-2 w-2 rounded-full bg-[#FF7A59] pointer-events-none opacity-0"
+          className="fixed top-0 left-0 z-[89] h-2 w-2 rounded-full pointer-events-none opacity-0"
+          style={{ backgroundColor: 'var(--story-accent)' }}
         />
       ))}
       <div
         ref={ringRef}
         aria-hidden="true"
-        className="fixed top-0 left-0 z-[91] flex h-9 w-9 items-center justify-center rounded-full border border-[#F7F3EC]/45 pointer-events-none opacity-0 transition-[border-color,background-color] duration-150"
+        className="fixed top-0 left-0 z-[91] flex h-9 w-9 items-center justify-center rounded-full border pointer-events-none opacity-0 transition-[border-color,background-color] duration-150"
+        style={{ borderColor: 'var(--story-border-strong)' }}
       >
         <span
           ref={labelRef}
-          className="text-[6.5px] font-medium tracking-[0.06em] text-[#F7F3EC] opacity-0 transition-opacity duration-150 select-none"
+          className="text-[6.5px] font-medium tracking-[0.06em] opacity-0 transition-opacity duration-150 select-none"
+          style={{ color: 'var(--story-ink)' }}
         />
       </div>
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="fixed top-0 left-0 z-[92] h-1.5 w-1.5 rounded-full bg-[#FF7A59] pointer-events-none opacity-0"
+        className="fixed top-0 left-0 z-[92] h-1.5 w-1.5 rounded-full pointer-events-none opacity-0"
+        style={{ backgroundColor: 'var(--story-accent)' }}
       />
     </>
   );

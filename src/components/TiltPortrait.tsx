@@ -42,7 +42,12 @@ export function TiltPortrait({ className = '', caption, showFrameMeta = true }: 
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
         data-cursor="Profile"
-        className="group relative overflow-hidden rounded-2xl bg-[#0D132B] border border-[#F7F3EC]/18 transition-transform duration-200 ease-out will-change-transform shadow-[0_28px_70px_rgba(4,6,18,0.68)]"
+        className="group relative overflow-hidden rounded-2xl transition-transform duration-200 ease-out will-change-transform"
+        style={{
+          backgroundColor: 'var(--story-surface)',
+          border: '1px solid var(--story-border-strong)',
+          boxShadow: 'var(--story-shadow)',
+        }}
       >
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#111730]">
           {!failed ? (
@@ -60,18 +65,20 @@ export function TiltPortrait({ className = '', caption, showFrameMeta = true }: 
             </div>
           )}
 
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090D1E]/92 via-[#090D1E]/25 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090D1E]/90 via-[#090D1E]/18 to-transparent" />
           <div className="pointer-events-none absolute inset-0 film-grain opacity-30" />
 
           {showFrameMeta && (
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
               <div>
                 <p className="text-sm font-medium text-[#F7F3EC]">{PROFILE.name}</p>
-                <p className="text-xs text-[#DAD6E4]">
+                <p className="text-xs text-[#E4E0EC]">
                   {caption || `${PROFILE.role} · ${PROFILE.location}`}
                 </p>
               </div>
-              <span className="font-mono text-[11px] text-[#FF7A59] tabular-nums">@{PROFILE.handle}</span>
+              <span className="font-mono text-[11px] tabular-nums" style={{ color: 'var(--story-accent)' }}>
+                @{PROFILE.handle}
+              </span>
             </div>
           )}
         </div>

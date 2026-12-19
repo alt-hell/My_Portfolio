@@ -300,6 +300,73 @@ class ProceduralSoundEngine {
     bell.stop(now + 0.95);
   }
 
+  public playHeroBlast(strength = 1): void {
+    this.pulseEnergy = Math.min(1, this.pulseEnergy + strength);
+    if (!this.enabled) return;
+    const ctx = this.ctx;
+    if (!ctx || !this.masterGain || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime;
+    // Deep cinematic sub impact
+    const sub = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    sub.type = 'sawtooth';
+    const subFilter = ctx.createBiquadFilter();
+    subFilter.type = 'lowpass';
+    subFilter.frequency.setValueAtTime(680, now);
+    subFilter.frequency.exponentialRampToValueAtTime(90, now + 0.45);
+    sub.frequency.setValueAtTime(160, now);
+    sub.frequency.exponentialRampToValueAtTime(34, now + 0.5);
+    subGain.gain.setValueAtTime(0.0001, now);
+    subGain.gain.linearRampToValueAtTime(0.24 * strength, now + 0.012);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+    sub.connect(subFilter);
+    subFilter.connect(subGain);
+    subGain.connect(this.masterGain);
+    sub.start(now);
+    sub.stop(now + 0.6);
+
+    // Explosive noise burst
+    if (this.noiseBuffer) {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 0.85;
+      bp.frequency.setValueAtTime(1800, now);
+      bp.frequency.exponentialRampToValueAtTime(220, now + 0.38);
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.0001, now);
+      nGain.gain.linearRampToValueAtTime(0.22 * strength, now + 0.008);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      src.connect(bp);
+      bp.connect(nGain);
+      nGain.connect(this.masterGain);
+      src.start(now);
+      src.stop(now + 0.46);
+    }
+  }
+
+  public playHeroZap(): void {
+    if (!this.enabled) return;
+    const ctx = this.ctx;
+    if (!ctx || !this.masterGain || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(920 + Math.random() * 480, now);
+    osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.045, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
   public sampleEnergy(deltaSec: number): number {
     this.pulseEnergy = Math.max(0, this.pulseEnergy - deltaSec * 1.4);
     if (!this.enabled || !this.analyser || !this.frequencyBins) {

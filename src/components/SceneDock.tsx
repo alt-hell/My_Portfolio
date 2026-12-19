@@ -1,40 +1,31 @@
-import { ChevronDown, ChevronUp, Radio, Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, ChevronUp, Volume2, VolumeX } from 'lucide-react';
 import { useEffect } from 'react';
-import type { FormationMode, ShaderMood } from './WebGLStage';
+import { STORY_CHAPTERS } from './AnimeStoryStage';
 
 interface SceneDockProps {
-  formation: FormationMode;
-  onFormationChange: (mode: FormationMode) => void;
-  mood: ShaderMood;
-  onMoodChange: (mood: ShaderMood) => void;
+  storyProgress: number;
+  onJumpChapter: (progress: number) => void;
   audioOn: boolean;
   onToggleAudio: () => void;
-  onPulse: () => void;
   collapsed: boolean;
   onToggleCollapsed: () => void;
 }
 
-const FORMATIONS: { id: FormationMode; label: string }[] = [
-  { id: 'gaussian', label: 'Gaussian' },
-  { id: 'lorenz', label: 'Lorenz' },
-  { id: 'torus', label: 'Torus' },
-  { id: 'lattice', label: 'Lattice' },
-];
-
-const MOODS: { id: ShaderMood; label: string; swatch: string }[] = [
-  { id: 'ember', label: 'Dusk', swatch: '#FF7A59' },
-  { id: 'silver', label: 'Dawn', swatch: '#7EC8E3' },
-  { id: 'obsidian', label: 'Moonlit', swatch: '#F6B96E' },
-];
+function formatClock(progress: number): string {
+  // Smoothly map scroll 0..1 across 06:15 -> 23:30
+  const startMin = 6 * 60 + 15;
+  const endMin = 23 * 60 + 30;
+  const total = Math.round(startMin + Math.max(0, Math.min(1, progress)) * (endMin - startMin));
+  const hh = String(Math.floor(total / 60)).padStart(2, '0');
+  const mm = String(total % 60).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
 
 export function SceneDock({
-  formation,
-  onFormationChange,
-  mood,
-  onMoodChange,
+  storyProgress,
+  onJumpChapter,
   audioOn,
   onToggleAudio,
-  onPulse,
   collapsed,
   onToggleCollapsed,
 }: SceneDockProps) {
@@ -49,18 +40,29 @@ export function SceneDock({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onToggleCollapsed]);
 
+  const activeChapter = STORY_CHAPTERS.reduce((best, ch) =>
+    Math.abs(ch.progress - storyProgress) < Math.abs(best.progress - storyProgress) ? ch : best,
+  );
+
   return (
-    <div className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 flex flex-col items-center max-w-[95vw]">
+    <div className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 flex flex-col items-center max-w-[96vw]">
       <button
         type="button"
         onClick={onToggleCollapsed}
-        data-cursor="Dock"
+        data-cursor="Story"
         aria-expanded={!collapsed}
-        aria-label={collapsed ? 'Show scene controls' : 'Hide scene controls'}
-        className="mb-1.5 flex items-center gap-1.5 px-3 py-1 text-[11px] font-medium text-[#C6C2D4] hover:text-[#F7F3EC] bg-[#0A0F24]/92 border border-[#F7F3EC]/16 rounded-t-lg transition-colors whitespace-nowrap shrink-0"
+        aria-label={collapsed ? 'Show story controls' : 'Hide story controls'}
+        className="mb-1.5 flex items-center gap-1.5 px-3 py-1 text-[11px] font-medium rounded-t-lg transition-colors whitespace-nowrap shrink-0"
+        style={{
+          backgroundColor: 'var(--story-header)',
+          border: '1px solid var(--story-border)',
+          color: 'var(--story-ink-soft)',
+        }}
       >
         {collapsed ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-        <span>{collapsed ? 'Controls' : 'Hide Controls'}</span>
+        <span className="font-mono tabular-nums">{formatClock(storyProgress)}</span>
+        <span aria-hidden="true">·</span>
+        <span>{activeChapter.label}</span>
       </button>
 
       <div
@@ -68,76 +70,56 @@ export function SceneDock({
           collapsed ? 'pointer-events-none opacity-0 translate-y-4 h-0 overflow-hidden' : 'opacity-100 translate-y-0'
         }`}
       >
-        <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-2 sm:gap-3 px-3 py-2 bg-[#0A0F24]/94 border border-[#F7F3EC]/16 rounded-xl shadow-[0_14px_40px_rgba(4,6,18,0.65)]">
-          {/* Math Manifold Segmented Switcher */}
-          <div className="flex items-center gap-1 bg-[#141A36] p-0.5 rounded-lg" role="group" aria-label="Mathematical particle formation">
-            {FORMATIONS.map((item) => {
-              const active = formation === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onFormationChange(item.id)}
-                  data-cursor="Morph"
-                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                    active ? 'bg-[#FF7A59] text-[#0B1022]' : 'text-[#C6C2D4] hover:text-[#F7F3EC]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <span className="hidden sm:block h-5 w-px bg-[#F7F3EC]/14" aria-hidden="true" />
-
-          {/* Shader Mood Swatches */}
-          <div className="flex items-center gap-1.5" role="group" aria-label="Shader finish">
-            {MOODS.map((m) => {
-              const active = mood === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => onMoodChange(m.id)}
-                  title={m.label}
-                  aria-label={`${m.label} shader mood`}
-                  aria-pressed={active}
-                  data-cursor={m.label}
-                  className={`flex h-7 w-7 items-center justify-center rounded-md border transition-colors shrink-0 ${
-                    active ? 'border-[#F7F3EC]' : 'border-[#F7F3EC]/18 hover:border-[#F7F3EC]/50'
-                  }`}
-                >
-                  <span className="h-3.5 w-3.5 rounded-sm" style={{ backgroundColor: m.swatch }} />
-                </button>
-              );
-            })}
-          </div>
-
-          <span className="hidden sm:block h-5 w-px bg-[#F7F3EC]/14" aria-hidden="true" />
-
-          {/* Pulse Wave Trigger */}
-          <button
-            type="button"
-            onClick={onPulse}
-            data-cursor="Pulse"
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#F7F3EC] bg-[#141A36] hover:bg-[#1E274D] rounded-lg transition-colors whitespace-nowrap shrink-0"
+        <div
+          className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-2 sm:gap-2.5 px-3 py-2 rounded-xl"
+          style={{
+            backgroundColor: 'var(--story-header)',
+            border: '1px solid var(--story-border)',
+            boxShadow: 'var(--story-shadow)',
+          }}
+        >
+          {/* Clickable Morning-to-Midnight Chapter Scrubber */}
+          <div
+            className="flex items-center gap-1 p-0.5 rounded-lg"
+            style={{ backgroundColor: 'var(--story-chip)' }}
+            role="group"
+            aria-label="Story time chapters"
           >
-            <Radio className="h-3.5 w-3.5 text-[#FF7A59]" />
-            <span>Pulse</span>
-          </button>
+            {STORY_CHAPTERS.map((ch) => {
+              const active = ch.id === activeChapter.id;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  onClick={() => onJumpChapter(ch.progress)}
+                  data-cursor={ch.time}
+                  className="px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0"
+                  style={
+                    active
+                      ? { backgroundColor: 'var(--story-accent)', color: 'var(--story-accent-ink)' }
+                      : { color: 'var(--story-muted)' }
+                  }
+                >
+                  {ch.label}
+                </button>
+              );
+            })}
+          </div>
 
-          {/* Procedural Web Audio Toggle */}
+          <span className="hidden sm:block h-5 w-px" style={{ backgroundColor: 'var(--story-border)' }} aria-hidden="true" />
+
+          {/* Procedural Ambient Audio Toggle */}
           <button
             type="button"
             onClick={onToggleAudio}
             data-cursor="Sound"
             aria-pressed={audioOn}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0"
+            style={
               audioOn
-                ? 'bg-[#F7F3EC] text-[#0B1022]'
-                : 'text-[#F7F3EC] bg-[#141A36] hover:bg-[#1E274D]'
-            }`}
+                ? { backgroundColor: 'var(--story-ink)', color: 'var(--story-surface)' }
+                : { backgroundColor: 'var(--story-chip)', color: 'var(--story-ink)' }
+            }
           >
             {audioOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
             <span>{audioOn ? 'Sound On' : 'Sound Off'}</span>
