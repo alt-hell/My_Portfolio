@@ -4,6 +4,7 @@ import { soundEngine } from '../audio/soundEngine';
 import { PROFILE } from '../data/portfolio';
 import { Reveal } from './Reveal';
 import { SpotlightCard } from './SpotlightCard';
+import { StoryChapterBand } from './StoryChapterBand';
 
 interface DeepDiveSpec {
   id: string;
@@ -167,7 +168,13 @@ export function ProjectDeepDive() {
       id="deep-dive"
       className="mx-auto max-w-[1200px] px-6 py-24 sm:py-32 border-t story-divider space-y-14"
     >
-      <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 reading-panel rounded-2xl p-7 sm:p-9">
+      <StoryChapterBand
+        numeral="II"
+        time="17:15"
+        chapter="Golden Hour"
+        line="When the afternoon softens, architecture tells the real story inside each system."
+      />
+      <Reveal variant="up" className="flex flex-col md:flex-row md:items-end justify-between gap-6 reading-panel rounded-2xl p-7 sm:p-9">
         <div className="space-y-3 max-w-2xl">
           <p className="text-xs font-mono" style={{ color: 'var(--story-accent)' }}>
             02. Architecture &amp; Interactive HTML Lab

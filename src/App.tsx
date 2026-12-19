@@ -9,6 +9,8 @@ import { ProjectLightbox } from './components/ProjectLightbox';
 import { Reveal } from './components/Reveal';
 import { SceneDock } from './components/SceneDock';
 import { SpotlightCard } from './components/SpotlightCard';
+import { StoryChapterBand } from './components/StoryChapterBand';
+import { StoryChapterRail } from './components/StoryChapterRail';
 import { TiltPortrait } from './components/TiltPortrait';
 import {
   ARCHIVE_PROJECTS,
@@ -330,7 +332,13 @@ export default function App() {
 
         {/* 01. Selected Case Studies (Clear Morning Sky) */}
         <section id="work" className="mx-auto max-w-[1200px] px-6 py-24 sm:py-32 space-y-12">
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 reading-panel rounded-2xl p-7 sm:p-9">
+          <StoryChapterBand
+            numeral="I"
+            time="10:00"
+            chapter="Clear Sky"
+            line="Every system starts with raw data—and a question worth measuring clearly."
+          />
+          <Reveal variant="up" className="flex flex-col md:flex-row md:items-end justify-between gap-6 reading-panel rounded-2xl p-7 sm:p-9">
             <div className="space-y-3 max-w-2xl">
               <p className="text-xs font-mono" style={{ color: 'var(--story-accent)' }}>
                 01. Selected Case Studies
@@ -382,7 +390,7 @@ export default function App() {
                 const isWide = category === 'All' && idx === 0;
                 const imgBroken = brokenCards[project.id];
                 return (
-                  <Reveal key={project.id} delay={idx * 65} className={isWide ? 'lg:col-span-2' : ''}>
+                  <Reveal key={project.id} variant="scale" delay={idx * 65} className={isWide ? 'lg:col-span-2' : ''}>
                     <SpotlightCard
                       onClick={() => openProject(project)}
                       onKeyDown={(e) => {
@@ -503,7 +511,13 @@ export default function App() {
 
         {/* 03. Experience & Education (Twilight / Dusk) */}
         <section id="experience" className="mx-auto max-w-[1200px] px-6 py-24 sm:py-32 border-t story-divider space-y-12">
-          <Reveal className="space-y-3 max-w-2xl reading-panel rounded-2xl p-7 sm:p-8">
+          <StoryChapterBand
+            numeral="III"
+            time="19:00"
+            chapter="Twilight"
+            line="As the lanterns come alive, models move out of notebooks into real teams and classrooms."
+          />
+          <Reveal variant="up" className="space-y-3 max-w-2xl reading-panel rounded-2xl p-7 sm:p-8">
             <p className="text-xs font-mono" style={{ color: 'var(--story-accent)' }}>
               03. Experience &amp; Education
             </p>
@@ -564,13 +578,19 @@ export default function App() {
         </section>
 
         {/* 04. About & Practice (Blue Hour) */}
-        <section id="about" className="mx-auto max-w-[1200px] px-6 py-24 sm:py-32 border-t story-divider">
+        <section id="about" className="mx-auto max-w-[1200px] px-6 py-24 sm:py-32 border-t story-divider space-y-10">
+          <StoryChapterBand
+            numeral="IV"
+            time="20:45"
+            chapter="Blue Hour"
+            line="Between research papers and production code, curiosity stays steady."
+          />
           <div className="grid grid-cols-1 lg:grid-cols-12 items-start gap-12 lg:gap-16">
-            <Reveal className="lg:col-span-5 lg:sticky lg:top-28">
+            <Reveal variant="right" className="lg:col-span-5 lg:sticky lg:top-28">
               <TiltPortrait className="w-full max-w-[380px]" caption={`${PROFILE.education} · ${PROFILE.experience}`} />
             </Reveal>
 
-            <Reveal className="lg:col-span-7 reading-panel rounded-2xl p-7 sm:p-10 space-y-10" delay={90}>
+            <Reveal variant="left" className="lg:col-span-7 reading-panel rounded-2xl p-7 sm:p-10 space-y-10" delay={90}>
               <div className="space-y-4">
                 <p className="text-xs font-mono" style={{ color: 'var(--story-accent)' }}>04. About &amp; Practice</p>
                 <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight" style={{ color: 'var(--story-ink)' }}>
@@ -609,14 +629,20 @@ export default function App() {
 
         {/* 05. Technical Universe */}
         <section id="stack" className="mx-auto max-w-[1200px] px-6 py-24 sm:py-32 border-t story-divider space-y-12">
-          <Reveal className="space-y-3 max-w-2xl reading-panel rounded-2xl p-7 sm:p-8">
+          <StoryChapterBand
+            numeral="V"
+            time="22:10"
+            chapter="Late Evening"
+            line="Tools shift with the season; sound statistical thinking endures."
+          />
+          <Reveal variant="up" className="space-y-3 max-w-2xl reading-panel rounded-2xl p-7 sm:p-8">
             <p className="text-xs font-mono" style={{ color: 'var(--story-accent)' }}>05. Technical Universe</p>
             <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight" style={{ color: 'var(--story-ink)' }}>
               Tools are the medium. Thinking is the craft.
             </h2>
           </Reveal>
 
-          <Reveal>
+          <Reveal variant="scale">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 rounded-2xl overflow-hidden reading-panel">
               {TECH_GROUPS.map((group) => (
                 <div
@@ -645,9 +671,15 @@ export default function App() {
         {/* 06. Contact / Hire Me (Starry Midnight Chapter) */}
         <section
           id="contact"
-          className="mx-auto max-w-[1200px] px-6 pt-24 pb-36 sm:pt-32 sm:pb-40 border-t story-divider"
+          className="mx-auto max-w-[1200px] px-6 pt-24 pb-36 sm:pt-32 sm:pb-40 border-t story-divider space-y-10"
         >
-          <Reveal className="reading-panel rounded-2xl p-8 sm:p-12 space-y-10">
+          <StoryChapterBand
+            numeral="VI"
+            time="23:30"
+            chapter="Midnight"
+            line="Under a quiet sky, the next build begins with a single conversation."
+          />
+          <Reveal variant="scale" className="reading-panel rounded-2xl p-8 sm:p-12 space-y-10">
             <div className="max-w-3xl space-y-5">
               <p className="text-xs font-mono" style={{ color: 'var(--story-accent)' }}>
                 23:30 · Midnight · 06. Hire &amp; Collaborate
@@ -733,6 +765,9 @@ export default function App() {
           </Reveal>
         </section>
       </main>
+
+      {/* Minimal vertical chapter progress rail on wide screens */}
+      <StoryChapterRail storyProgress={storyProgress} onJumpChapter={handleJumpChapter} />
 
       {/* Story Time Navigation Dock (Morning -> Clear Sky -> Golden Hour -> Twilight -> Blue Hour -> Midnight) */}
       <SceneDock
