@@ -2,43 +2,63 @@
 
 @theme {
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  /* Initial Morning Story Tokens — dynamically interpolated smoothly on scroll by AnimeStoryStage */
-  --story-bg: #B6DDF8;
-  --story-ink: #121E38;
-  --story-ink-soft: #303E5C;
-  --story-muted: #4E5C7A;
-  --story-panel: rgba(255, 252, 247, 0.84);
-  --story-surface: rgba(255, 255, 255, 0.90);
-  --story-header: rgba(250, 252, 255, 0.82);
-  --story-chip: rgba(236, 242, 250, 0.92);
-  --story-border: rgba(18, 32, 62, 0.14);
-  --story-border-strong: rgba(18, 32, 62, 0.24);
-  --story-accent: #D95338;
-  --story-accent-soft: rgba(217, 83, 56, 0.16);
-  --story-accent-ink: #FFFCF8;
-  --story-shadow: 0 22px 54px rgba(10, 14, 34, 0.14);
-  --story-hero-shadow: 0 2px 18px rgba(255, 255, 255, 0.45);
+  /* Physical Builder Passport — Emerald Felt Desk, Dark Leather, Gold Foil & Cream Parchment */
+  --desk-emerald: #14523A;
+  --desk-emerald-deep: #0B3123;
+  --leather-dark: #191614;
+  --leather-mid: #241F1C;
+  --leather-stitch: #5A4B3C;
+  --foil-gold: #DFBE76;
+  --foil-gold-deep: #B48A3E;
+  --paper-cream: #F5EFE0;
+  --paper-aged: #EBE1CA;
+  --paper-edge: #D7CBB0;
+  --ink-charcoal: #1F2421;
+  --ink-soft: #3D413C;
+  --ink-muted: #656054;
+  --stamp-vermilion: #B63D2E;
+  --stamp-teal: #1E6B68;
+  --stamp-indigo: #2B4278;
+  --stamp-ochre: #9F6D1F;
+  --stamp-olive: #2F5D3A;
+  --stamp-plum: #6B3A5E;
+
+  /* Harmonize shared CustomCursor & ProjectLightbox with warm parchment + vermilion ink */
+  --story-bg: #114732;
+  --story-ink: #1F2421;
+  --story-ink-soft: #3D413C;
+  --story-muted: #656054;
+  --story-panel: #F5EFE0;
+  --story-surface: #F7F1E3;
+  --story-header: #ECE2CC;
+  --story-chip: #E6DAC0;
+  --story-border: rgba(31, 36, 33, 0.16);
+  --story-border-strong: rgba(31, 36, 33, 0.30);
+  --story-accent: #B63D2E;
+  --story-accent-soft: rgba(182, 61, 46, 0.14);
+  --story-accent-ink: #FAF5E8;
+  --story-shadow: 0 28px 65px rgba(4, 18, 12, 0.45);
 }
 
 @layer base {
   html {
-    background-color: var(--story-bg);
-    color: var(--story-ink);
+    background-color: var(--desk-emerald-deep);
+    color: var(--paper-cream);
     font-family: var(--font-display);
-    overflow-x: clip;
-    scroll-behavior: smooth;
+    overflow: hidden;
   }
 
   body {
-    background-color: var(--story-bg);
-    color: var(--story-ink);
-    overflow-x: clip;
-    min-height: 100vh;
+    background-color: var(--desk-emerald-deep);
+    color: var(--paper-cream);
+    overflow: hidden;
+    height: 100dvh;
+    width: 100vw;
   }
 
   h1, h2, h3, h4 {
@@ -46,7 +66,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid var(--story-accent);
+    outline: 2px solid var(--foil-gold);
     outline-offset: 3px;
   }
 }
@@ -58,58 +78,262 @@
   cursor: none;
 }
 
-@keyframes marquee-scroll {
+/* Rich Emerald Green Felt Desk surface with woven micro-grain & warm desk lamp vignette */
+.emerald-felt-desk {
+  background-color: var(--desk-emerald);
+  background-image:
+    radial-gradient(ellipse 80% 70% at 50% 40%, rgba(42, 128, 92, 0.48) 0%, rgba(20, 82, 58, 0.25) 48%, rgba(7, 30, 21, 0.88) 100%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.016) 0px,
+      rgba(255, 255, 255, 0.016) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0, 0, 0, 0.03) 0px,
+      rgba(0, 0, 0, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* Stitched pebbled dark leather passport cover */
+.passport-leather {
+  background-color: var(--leather-dark);
+  background-image:
+    radial-gradient(ellipse 90% 80% at 28% 18%, rgba(255, 232, 190, 0.075) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 70% at 80% 90%, rgba(0, 0, 0, 0.55) 0%, transparent 65%),
+    radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.26) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 5px 5px, 4px 4px;
+  background-position: 0 0, 0 0, 0 0, 2px 2px;
+  box-shadow:
+    0 34px 72px rgba(4, 16, 10, 0.62),
+    0 12px 22px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 238, 200, 0.14),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.65);
+}
+
+.foil-gold-text {
+  background: linear-gradient(155deg, #F0D99B 0%, #DFBE76 40%, #B48A3E 78%, #E6C983 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.72));
+}
+
+.leather-stitch-frame {
+  border: 1.5px dashed rgba(214, 178, 110, 0.34);
+}
+
+.leather-emboss-line {
+  border: 1px solid rgba(223, 190, 118, 0.42);
+}
+
+/* Warm cream cotton passport page with subtle guilloché security waves & paper texture */
+.passport-paper {
+  background-color: var(--paper-cream);
+  background-image:
+    radial-gradient(rgba(120, 96, 62, 0.045) 1px, transparent 0),
+    repeating-linear-gradient(
+      0deg,
+      rgba(120, 96, 62, 0.014) 0px,
+      rgba(120, 96, 62, 0.014) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    radial-gradient(ellipse 90% 90% at 50% 50%, rgba(255, 252, 244, 0.65) 0%, rgba(235, 224, 198, 0.55) 100%);
+  background-size: 4px 4px, 100% 100%, 100% 100%;
+  color: var(--ink-charcoal);
+}
+
+.passport-page-left-shadow {
+  background: linear-gradient(90deg, transparent 78%, rgba(45, 34, 18, 0.06) 91%, rgba(30, 22, 10, 0.22) 100%);
+}
+
+.passport-page-right-shadow {
+  background: linear-gradient(270deg, transparent 78%, rgba(45, 34, 18, 0.06) 91%, rgba(30, 22, 10, 0.22) 100%);
+}
+
+/* Stacked paper edges giving physical book thickness */
+.book-edge-left {
+  background: repeating-linear-gradient(
+    90deg,
+    #DED2B8 0px,
+    #CFC1A4 1px,
+    #ECE2CC 2px,
+    #D6C8AB 3px
+  );
+}
+
+.book-edge-right {
+  background: repeating-linear-gradient(
+    270deg,
+    #DED2B8 0px,
+    #CFC1A4 1px,
+    #ECE2CC 2px,
+    #D6C8AB 3px
+  );
+}
+
+/* 3D Page Curl Flip Overlay */
+.book-perspective {
+  perspective: 2200px;
+}
+
+@keyframes page-flip-forward {
   0% {
-    transform: translate3d(0, 0, 0);
+    transform: rotateY(0deg);
   }
   100% {
-    transform: translate3d(-50%, 0, 0);
+    transform: rotateY(-180deg);
   }
+}
+
+@keyframes page-flip-backward {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes single-page-in-next {
+  0% {
+    opacity: 0.2;
+    transform: perspective(1400px) rotateY(18deg) translate3d(24px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes single-page-in-prev {
+  0% {
+    opacity: 0.2;
+    transform: perspective(1400px) rotateY(-18deg) translate3d(-24px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes flip-shadow-sweep {
+  0% { opacity: 0; }
+  38% { opacity: 0.34; }
+  100% { opacity: 0; }
+}
+
+.flip-leaf-forward {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: page-flip-forward 640ms cubic-bezier(0.32, 0.08, 0.2, 1) forwards;
+}
+
+.flip-leaf-backward {
+  transform-origin: right center;
+  transform-style: preserve-3d;
+  animation: page-flip-backward 640ms cubic-bezier(0.32, 0.08, 0.2, 1) forwards;
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+.flip-shadow-active {
+  animation: flip-shadow-sweep 640ms ease-in-out forwards;
+}
+
+.single-enter-next {
+  animation: single-page-in-next 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.single-enter-prev {
+  animation: single-page-in-prev 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Vintage rubber stamp thump entrance */
+@keyframes stamp-thump {
+  0% {
+    opacity: 0;
+    transform: scale(1.48) rotate(calc(var(--stamp-rot, -8deg) - 6deg));
+  }
+  58% {
+    opacity: 0.94;
+    transform: scale(0.95) rotate(var(--stamp-rot, -8deg));
+  }
+  100% {
+    opacity: 0.86;
+    transform: scale(1) rotate(var(--stamp-rot, -8deg));
+  }
+}
+
+.stamp-thump {
+  animation: stamp-thump 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes marquee-scroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 36s linear infinite;
+  animation: marquee-scroll 34s linear infinite;
 }
 
 .marquee-wrapper:hover .marquee-track {
   animation-play-state: paused;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
+/* Subtle warm paper scroll inside pages */
+.paper-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(101, 96, 84, 0.32) transparent;
+}
+.paper-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.paper-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.paper-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(101, 96, 84, 0.32);
+  border-radius: 999px;
 }
 
-/* Adaptive reading surfaces synchronized with the Morning -> Twilight -> Midnight anime sky */
+/* Shared lightbox surface plate in warm cream parchment */
 .surface-plate {
-  background-color: var(--story-surface);
-  border: 1px solid var(--story-border);
+  background-color: var(--paper-cream);
+  border: 1px solid rgba(31, 36, 33, 0.18);
   box-shadow: var(--story-shadow);
-}
-
-.reading-panel {
-  background-color: var(--story-panel);
-  border: 1px solid var(--story-border);
-  box-shadow: var(--story-shadow);
+  color: var(--ink-charcoal);
 }
 
 .story-header {
-  background-color: var(--story-header);
-  border-bottom: 1px solid var(--story-border);
+  background-color: var(--paper-aged);
+  border-bottom: 1px solid rgba(31, 36, 33, 0.16);
 }
 
-.story-divider {
-  border-color: var(--story-border);
-}
-
-.film-grain {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
-  background-size: 3px 3px;
-}
-
-.text-shadow-hero {
-  text-shadow: var(--story-hero-shadow);
+@media (prefers-reduced-motion: reduce) {
+  .flip-leaf-forward,
+  .flip-leaf-backward,
+  .single-enter-next,
+  .single-enter-prev,
+  .stamp-thump,
+  .marquee-track,
+  .flip-shadow-active {
+    animation: none !important;
+  }
 }

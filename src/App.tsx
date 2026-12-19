@@ -1,84 +1,48 @@
-import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { soundEngine } from './audio/soundEngine';
-import { AnimeStoryStage } from './components/AnimeStoryStage';
-import { CustomCursor } from './components/CustomCursor';
-import { Magnetic } from './components/Magnetic';
-import { ProjectDeepDive } from './components/ProjectDeepDive';
-import { ProjectLightbox } from './components/ProjectLightbox';
-import { Reveal } from './components/Reveal';
-import { SceneDock } from './components/SceneDock';
-import { SpotlightCard } from './components/SpotlightCard';
-import { StoryChapterBand } from './components/StoryChapterBand';
-import { StoryChapterRail } from './components/StoryChapterRail';
-import { TiltPortrait } from './components/TiltPortrait';
 import {
-  ARCHIVE_PROJECTS,
-  EDUCATION_ITEMS,
-  EXPERIENCE_ITEMS,
-  FEATURED_PROJECTS,
-  HERO_METRICS,
-  MARQUEE_TERMS,
-  PROFILE,
-  type ProjectCategory,
-  type ProjectItem,
-  ROADMAP_PILLARS,
-  TECH_GROUPS,
-} from './data/portfolio';
+  BookOpen,
+  RotateCcw,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { soundEngine } from './audio/soundEngine';
+import { CustomCursor } from './components/CustomCursor';
+import { type BookMode, PassportBook } from './components/PassportBook';
+import { SPREAD_META, usePassportLabState } from './components/PassportPages';
+import { ProjectLightbox } from './components/ProjectLightbox';
+import { StickerLayer } from './components/StickerLayer';
+import { PROFILE, type ProjectItem } from './data/portfolio';
 
-const CATEGORIES: ProjectCategory[] = ['All', 'AI & Vision', 'Data & ML', 'Full-Stack', 'SQL & BI'];
-const SECTION_IDS = ['top', 'work', 'deep-dive', 'experience', 'about', 'stack', 'contact'];
+const TOTAL_SPREADS = SPREAD_META.length;
+const TOTAL_PAGES = TOTAL_SPREADS * 2;
 
 export default function App() {
+  const [mode, setMode] = useState<BookMode>('cover');
+  const [spreadIndex, setSpreadIndex] = useState(0);
+  const [mobilePageIndex, setMobilePageIndex] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+  );
   const [audioOn, setAudioOn] = useState(false);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
-  const [storyProgress, setStoryProgress] = useState(0);
-  const [category, setCategory] = useState<ProjectCategory>('All');
+  const [stickersVisible, setStickersVisible] = useState(true);
+  const [stickerResetCount, setStickerResetCount] = useState(0);
+  const [contentsOpen, setContentsOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [brokenCards, setBrokenCards] = useState<Record<string, boolean>>({});
-  const progressBarRef = useRef<HTMLDivElement>(null);
-  const activeSectionRef = useRef<string>('top');
+  const [flipRequest, setFlipRequest] = useState<{ id: number; dir: 'next' | 'prev' } | null>(null);
 
-  // Track scroll progress bar & subtle section-transition chime
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const wheelLockRef = useRef<number>(0);
+  const flipSeqRef = useRef<number>(0);
+  const lab = usePassportLabState();
+
   useEffect(() => {
-    const updateProgress = () => {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
-      }
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.target.id && entry.target.id !== activeSectionRef.current) {
-            const prevIdx = SECTION_IDS.indexOf(activeSectionRef.current);
-            const nextIdx = SECTION_IDS.indexOf(entry.target.id);
-            activeSectionRef.current = entry.target.id;
-            if (prevIdx !== -1 && nextIdx !== -1) {
-              soundEngine.playTransition(nextIdx > prevIdx ? 1 : -1);
-            }
-          }
-        });
-      },
-      { threshold: 0.35 },
-    );
-
-    SECTION_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress, { passive: true });
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', updateProgress);
-      window.removeEventListener('resize', updateProgress);
-    };
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
   }, []);
 
   useEffect(() => {
@@ -87,699 +51,448 @@ export default function App() {
     };
   }, []);
 
-  const handleStoryProgress = useCallback((ratio: number) => {
-    setStoryProgress((prev) => (Math.abs(prev - ratio) > 0.008 ? ratio : prev));
+  const openFromCover = useCallback(() => {
+    soundEngine.playCoverFlip(true);
+    setSpreadIndex(0);
+    setMobilePageIndex(0);
+    setMode('open');
   }, []);
 
-  const handleJumpChapter = useCallback((progress: number) => {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    window.scrollTo({ top: Math.round(maxScroll * progress), behavior: 'smooth' });
-    soundEngine.playFilterSwitch();
+  const reopenFromBack = useCallback(() => {
+    soundEngine.playCoverFlip(true);
+    setSpreadIndex(0);
+    setMobilePageIndex(0);
+    setMode('open');
   }, []);
+
+  const handleTurnSpread = useCallback((target: number | 'cover' | 'back') => {
+    if (target === 'cover') {
+      setMode('cover');
+      return;
+    }
+    if (target === 'back') {
+      setMode('back');
+      return;
+    }
+    const clamped = Math.max(0, Math.min(TOTAL_SPREADS - 1, target));
+    setSpreadIndex(clamped);
+    setMobilePageIndex(clamped * 2);
+    setMode('open');
+  }, []);
+
+  const handleTurnMobilePage = useCallback((target: number | 'cover' | 'back') => {
+    if (target === 'cover') {
+      soundEngine.playCoverFlip(false);
+      setMode('cover');
+      return;
+    }
+    if (target === 'back') {
+      soundEngine.playCoverFlip(false);
+      setMode('back');
+      return;
+    }
+    const clamped = Math.max(0, Math.min(TOTAL_PAGES - 1, target));
+    soundEngine.playPageTurn(clamped > mobilePageIndex ? 1 : -1);
+    setMobilePageIndex(clamped);
+    setSpreadIndex(Math.floor(clamped / 2));
+    setMode('open');
+  }, [mobilePageIndex]);
+
+  const jumpToSpread = useCallback((idx: number) => {
+    const clamped = Math.max(0, Math.min(TOTAL_SPREADS - 1, idx));
+    soundEngine.playPageTurn(1);
+    setSpreadIndex(clamped);
+    setMobilePageIndex(clamped * 2);
+    setMode('open');
+    setContentsOpen(false);
+  }, []);
+
+  const stepNext = useCallback(() => {
+    if (mode === 'cover') {
+      openFromCover();
+    } else if (mode === 'open') {
+      if (isDesktop) {
+        flipSeqRef.current += 1;
+        setFlipRequest({ id: flipSeqRef.current, dir: 'next' });
+      } else {
+        handleTurnMobilePage(mobilePageIndex >= TOTAL_PAGES - 1 ? 'back' : mobilePageIndex + 1);
+      }
+    }
+  }, [handleTurnMobilePage, isDesktop, mobilePageIndex, mode, openFromCover]);
+
+  const stepPrev = useCallback(() => {
+    if (mode === 'back') {
+      soundEngine.playCoverFlip(true);
+      setSpreadIndex(TOTAL_SPREADS - 1);
+      setMobilePageIndex(TOTAL_PAGES - 1);
+      setMode('open');
+    } else if (mode === 'open') {
+      if (isDesktop) {
+        flipSeqRef.current += 1;
+        setFlipRequest({ id: flipSeqRef.current, dir: 'prev' });
+      } else {
+        handleTurnMobilePage(mobilePageIndex <= 0 ? 'cover' : mobilePageIndex - 1);
+      }
+    }
+  }, [handleTurnMobilePage, isDesktop, mobilePageIndex, mode]);
+
+  // Keyboard navigation
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (selectedProject) return;
+      if (e.key === 'Escape' && contentsOpen) {
+        setContentsOpen(false);
+        return;
+      }
+      if (contentsOpen) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        e.preventDefault();
+        stepNext();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        stepPrev();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [contentsOpen, selectedProject, stepNext, stepPrev]);
+
+  // Smooth scroll-wheel / trackpad page turning (respects inner scroll on taller passport pages)
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (selectedProject || contentsOpen) return;
+      const now = Date.now();
+      if (now - wheelLockRef.current < 780) return;
+
+      const deltaY = e.deltaY;
+      const deltaX = e.deltaX;
+      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 28) {
+        wheelLockRef.current = now;
+        if (deltaX > 0) stepNext();
+        else stepPrev();
+        return;
+      }
+
+      if (Math.abs(deltaY) < 26) return;
+
+      const targetEl = e.target instanceof Element ? e.target.closest('.paper-scroll') : null;
+      if (targetEl instanceof HTMLElement) {
+        const atTop = targetEl.scrollTop <= 2;
+        const atBottom = targetEl.scrollTop + targetEl.clientHeight >= targetEl.scrollHeight - 4;
+        if ((deltaY > 0 && !atBottom) || (deltaY < 0 && !atTop)) {
+          return;
+        }
+      }
+
+      wheelLockRef.current = now;
+      if (deltaY > 0) stepNext();
+      else stepPrev();
+    };
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => window.removeEventListener('wheel', onWheel);
+  }, [contentsOpen, selectedProject, stepNext, stepPrev]);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    const t = e.changedTouches[0];
+    touchStartRef.current = null;
+    if (!start || !t || contentsOpen || selectedProject) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) {
+        if (mode === 'cover') openFromCover();
+        else if (mode === 'open') {
+          handleTurnMobilePage(mobilePageIndex >= TOTAL_PAGES - 1 ? 'back' : mobilePageIndex + 1);
+        }
+      } else {
+        if (mode === 'back') {
+          setMobilePageIndex(TOTAL_PAGES - 1);
+          setSpreadIndex(TOTAL_SPREADS - 1);
+          setMode('open');
+        } else if (mode === 'open') {
+          handleTurnMobilePage(mobilePageIndex <= 0 ? 'cover' : mobilePageIndex - 1);
+        }
+      }
+    }
+  };
 
   const handleToggleAudio = useCallback(async () => {
     const next = await soundEngine.toggle();
     setAudioOn(next);
   }, []);
 
-  const handleNavClick = useCallback((direction = 1) => {
-    soundEngine.playTransition(direction);
-  }, []);
-
-  const handleCopyEmail = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(PROFILE.email);
-      setCopiedEmail(true);
-      soundEngine.playClick();
-      window.setTimeout(() => setCopiedEmail(false), 2400);
-    } catch {
-      window.location.href = `mailto:${PROFILE.email}`;
-    }
-  }, []);
-
   const openProject = useCallback((project: ProjectItem) => {
     setSelectedProject(project);
-    soundEngine.playTransition(1);
+    soundEngine.playStampThump();
   }, []);
 
   const closeProject = useCallback(() => {
     setSelectedProject(null);
-    soundEngine.playTransition(-1);
+    soundEngine.playPageTurn(-1);
   }, []);
 
-  const allArchive = useMemo(() => {
-    if (category === 'All') return ARCHIVE_PROJECTS;
-    return ARCHIVE_PROJECTS.filter((p) => p.category === category);
-  }, [category]);
-
-  const filteredFeatured = useMemo(() => {
-    if (category === 'All') return FEATURED_PROJECTS;
-    return FEATURED_PROJECTS.filter((p) => p.category === category);
-  }, [category]);
+  const statusText =
+    mode === 'cover'
+      ? 'Front Cover'
+      : mode === 'back'
+        ? 'Back Cover'
+        : isDesktop
+          ? `Pages ${SPREAD_META[spreadIndex].pageRange} · ${SPREAD_META[spreadIndex].label}`
+          : `Page ${String(mobilePageIndex + 1).padStart(2, '0')} / ${TOTAL_PAGES}`;
 
   return (
-    <div className="relative min-h-screen" style={{ color: 'var(--story-ink)' }}>
-      {/* Continuous Morning -> Clear Sky -> Golden Hour -> Twilight -> Blue Hour -> Midnight Anime Scenery */}
-      <AnimeStoryStage onProgressTick={handleStoryProgress} />
-
-      {/* Custom trailing-physics magnetic cursor */}
+    <div
+      className="emerald-felt-desk relative h-[100dvh] w-screen overflow-hidden flex flex-col select-none"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* Trailing-physics custom cursor */}
       <CustomCursor />
 
-      {/* Top Bar Contract: exactly 3 zones (wordmark — 4 nav links — 1 primary action) */}
-      <header className="fixed inset-x-0 top-0 z-30 h-16 story-header">
-        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-8 px-6">
-          <a
-            href="#top"
-            onClick={() => handleNavClick(-1)}
-            data-cursor="Home"
-            className="text-lg font-semibold tracking-tight whitespace-nowrap shrink-0"
-            style={{ color: 'var(--story-ink)' }}
-          >
-            {PROFILE.name}
-          </a>
+      {/* Playful draggable die-cut stickers resting around the emerald felt desk */}
+      <StickerLayer visible={stickersVisible} resetSignal={stickerResetCount} />
 
-          <nav
-            className="hidden md:flex items-center gap-7 text-sm"
-            style={{ color: 'var(--story-muted)' }}
-            aria-label="Primary navigation"
-          >
-            <a
-              href="#work"
-              onClick={() => handleNavClick(1)}
-              className="hover:opacity-100 opacity-85 transition-opacity whitespace-nowrap shrink-0"
-              style={{ color: 'var(--story-ink-soft)' }}
-            >
-              Work
-            </a>
-            <a
-              href="#deep-dive"
-              onClick={() => handleNavClick(1)}
-              className="hover:opacity-100 opacity-85 transition-opacity whitespace-nowrap shrink-0"
-              style={{ color: 'var(--story-ink-soft)' }}
-            >
-              Architecture
-            </a>
-            <a
-              href="#experience"
-              onClick={() => handleNavClick(1)}
-              className="hover:opacity-100 opacity-85 transition-opacity whitespace-nowrap shrink-0"
-              style={{ color: 'var(--story-ink-soft)' }}
-            >
-              Experience
-            </a>
-            <a
-              href="#stack"
-              onClick={() => handleNavClick(1)}
-              className="hover:opacity-100 opacity-85 transition-opacity whitespace-nowrap shrink-0"
-              style={{ color: 'var(--story-ink-soft)' }}
-            >
-              Stack
-            </a>
-          </nav>
-
-          <a
-            href="#contact"
-            onClick={() => handleNavClick(1)}
-            data-cursor="Hire"
-            className="px-4 py-2 text-xs font-medium rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
-            style={{
-              backgroundColor: 'var(--story-accent)',
-              color: 'var(--story-accent-ink)',
-            }}
-          >
-            Hire Me
-          </a>
-        </div>
-        <div
-          ref={progressBarRef}
-          aria-hidden="true"
-          className="absolute bottom-[-1px] left-0 h-[2px] w-full origin-left"
-          style={{ backgroundColor: 'var(--story-accent)', transform: 'scaleX(0)' }}
-        />
-      </header>
-
-      <main className="relative z-10 pt-16">
-        {/* Morning Arrival / Hero Section */}
-        <section
-          id="top"
-          className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-[1200px] flex-col justify-between px-6 pt-12 pb-24 lg:pt-16"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-12 lg:gap-8 my-auto">
-            <div className="lg:col-span-7 space-y-7 reading-panel rounded-2xl p-7 sm:p-10">
-              <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--story-muted)' }}>
-                <span className="font-mono" style={{ color: 'var(--story-accent)' }}>06:15 · Morning</span>
-                <span aria-hidden="true">·</span>
-                <span>{PROFILE.availability}</span>
-                <span aria-hidden="true">·</span>
-                <span>{PROFILE.location}</span>
-              </div>
-
-              <h1
-                className="text-[clamp(2.5rem,5vw,4.35rem)] font-semibold leading-[1.04] tracking-[-0.03em] max-w-2xl"
-                style={{ color: 'var(--story-ink)' }}
-              >
-                Turning raw data into{' '}
-                <span className="font-serif italic font-normal" style={{ color: 'var(--story-accent)' }}>
-                  measurable
-                </span>{' '}
-                intelligence.
-              </h1>
-
-              <p className="text-base sm:text-lg leading-relaxed max-w-xl" style={{ color: 'var(--story-ink-soft)' }}>
-                {PROFILE.heroLead}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Magnetic strength={0.22}>
-                  <a
-                    href="#work"
-                    onClick={() => handleNavClick(1)}
-                    data-cursor="Explore"
-                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
-                    style={{
-                      backgroundColor: 'var(--story-ink)',
-                      color: 'var(--story-surface)',
-                    }}
-                  >
-                    <span>Explore Case Studies</span>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </a>
-                </Magnetic>
-                <Magnetic strength={0.18}>
-                  <a
-                    href="#deep-dive"
-                    onClick={() => handleNavClick(1)}
-                    data-cursor="Inspect"
-                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium rounded-lg border transition-opacity hover:opacity-80 whitespace-nowrap shrink-0"
-                    style={{
-                      borderColor: 'var(--story-border-strong)',
-                      backgroundColor: 'var(--story-chip)',
-                      color: 'var(--story-ink)',
-                    }}
-                  >
-                    <span>Architecture Lab</span>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </a>
-                </Magnetic>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 flex lg:justify-end">
-              <TiltPortrait
-                className="w-full max-w-[290px] sm:max-w-[310px]"
-                caption={`${PROFILE.role}`}
-              />
-            </div>
-          </div>
-
-          <div className="mt-12 reading-panel rounded-2xl px-6 sm:px-9 py-7 grid grid-cols-2 sm:grid-cols-4 gap-8">
-            {HERO_METRICS.map((metric) => (
-              <div key={metric.label} className="space-y-1">
-                <p
-                  className="text-2xl sm:text-3xl font-semibold tracking-tight font-mono tabular-nums"
-                  style={{ color: 'var(--story-ink)' }}
-                >
-                  {metric.value}
-                </p>
-                <p className="text-xs" style={{ color: 'var(--story-muted)' }}>{metric.label}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Adaptive Marquee Ribbon */}
-        <div
-          aria-hidden="true"
-          className="marquee-wrapper overflow-hidden border-y py-4"
-          style={{
-            backgroundColor: 'var(--story-header)',
-            borderColor: 'var(--story-border)',
+      {/* Minimal Top Bar resting quietly on the emerald desk */}
+      <header className="relative z-30 shrink-0 h-14 px-4 sm:px-6 flex items-center justify-between gap-4 border-b border-[#DFBE76]/15">
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playCoverFlip(false);
+            setMode('cover');
           }}
+          data-cursor="Cover"
+          className="font-serif text-base sm:text-lg font-medium tracking-tight text-[#F5EFE0] whitespace-nowrap shrink-0"
         >
-          <div className="marquee-track">
-            {[...MARQUEE_TERMS, ...MARQUEE_TERMS].map((term, idx) => (
-              <span
-                key={`${term}-${idx}`}
-                className="inline-flex items-center gap-8 px-4 text-sm sm:text-base font-serif italic whitespace-nowrap"
-                style={{ color: 'var(--story-ink-soft)' }}
-              >
-                <span>{term}</span>
-                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--story-accent)' }} />
-              </span>
-            ))}
-          </div>
-        </div>
+          {PROFILE.name}
+        </button>
 
-        {/* 01. Selected Case Studies (Clear Morning Sky) */}
-        <section id="work" className="mx-auto max-w-[1200px] px-6 py-24 sm:py-32 space-y-12">
-          <StoryChapterBand
-            numeral="I"
-            time="10:00"
-            chapter="Clear Sky"
-            line="Every system starts with raw data—and a question worth measuring clearly."
-          />
-          <Reveal variant="up" className="flex flex-col md:flex-row md:items-end justify-between gap-6 reading-panel rounded-2xl p-7 sm:p-9">
-            <div className="space-y-3 max-w-2xl">
-              <p className="text-xs font-mono" style={{ color: 'var(--story-accent)' }}>
-                01. Selected Case Studies
-              </p>
-              <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight" style={{ color: 'var(--story-ink)' }}>
-                Engineered for real-world impact.
-              </h2>
-              <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--story-ink-soft)' }}>
-                Production machine learning, NLP pipelines, voice LLM platforms, and analytical systems built end to end.
-              </p>
-            </div>
+        <p className="hidden sm:block font-mono text-[11px] tabular-nums text-[#E8CF92]/85 truncate">
+          {statusText}
+        </p>
 
-            <div
-              className="flex flex-wrap items-center gap-1 p-1 border rounded-xl self-start"
-              style={{ backgroundColor: 'var(--story-chip)', borderColor: 'var(--story-border)' }}
-              role="tablist"
-              aria-label="Filter case studies"
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setContentsOpen(true)}
+            data-cursor="Contents"
+            className="inline-flex h-8 items-center gap-1.5 px-2.5 rounded-lg border border-[#DFBE76]/30 bg-[#0B3123]/80 text-xs font-medium text-[#F5EFE0] hover:bg-[#144B36] transition-colors whitespace-nowrap shrink-0"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-[#DFBE76]" />
+            <span className="hidden sm:inline">Contents</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStickersVisible((v) => !v)}
+            title={stickersVisible ? 'Hide desk stickers' : 'Show desk stickers'}
+            aria-label={stickersVisible ? 'Hide desk stickers' : 'Show desk stickers'}
+            data-cursor="Stickers"
+            className={`hidden md:inline-flex h-8 items-center gap-1.5 px-2.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              stickersVisible
+                ? 'border-[#DFBE76]/45 bg-[#DFBE76]/15 text-[#F5EFE0]'
+                : 'border-[#DFBE76]/20 bg-[#0B3123]/70 text-[#E8CF92]/70'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#DFBE76]" />
+            <span>Stickers</span>
+          </button>
+
+          {stickersVisible && (
+            <button
+              type="button"
+              onClick={() => setStickerResetCount((c) => c + 1)}
+              title="Reset sticker positions"
+              aria-label="Reset sticker positions"
+              data-cursor="Reset"
+              className="hidden md:inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFBE76]/25 bg-[#0B3123]/70 text-[#E8CF92]/80 hover:bg-[#144B36] transition-colors shrink-0"
             >
-              {CATEGORIES.map((item) => {
-                const active = category === item;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      setCategory(item);
-                      soundEngine.playFilterSwitch();
-                    }}
-                    data-cursor="Filter"
-                    className="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0"
-                    style={
-                      active
-                        ? { backgroundColor: 'var(--story-ink)', color: 'var(--story-surface)' }
-                        : { color: 'var(--story-muted)' }
-                    }
-                  >
-                    {item}
-                  </button>
-                );
-              })}
-            </div>
-          </Reveal>
-
-          {filteredFeatured.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredFeatured.map((project, idx) => {
-                const isWide = category === 'All' && idx === 0;
-                const imgBroken = brokenCards[project.id];
-                return (
-                  <Reveal key={project.id} variant="scale" delay={idx * 65} className={isWide ? 'lg:col-span-2' : ''}>
-                    <SpotlightCard
-                      onClick={() => openProject(project)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          openProject(project);
-                        }
-                      }}
-                      role="button"
-                      tabIndex={0}
-                      cursorLabel="View"
-                      maxTilt={6}
-                      className="group h-full rounded-2xl surface-plate transition-colors"
-                    >
-                      <div
-                        className={`relative w-full overflow-hidden bg-[#141A36] ${
-                          isWide ? 'aspect-[16/9]' : 'aspect-[4/3]'
-                        }`}
-                      >
-                        {project.image && !imgBroken ? (
-                          <img
-                            src={project.image}
-                            alt={`${project.title} showcase artwork`}
-                            referrerPolicy="no-referrer"
-                            onError={() => setBrokenCards((prev) => ({ ...prev, [project.id]: true }))}
-                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-[#141A36] text-lg font-medium text-[#C6C2D4]">
-                            {project.title}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex flex-1 flex-col justify-between p-6 space-y-4">
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between gap-4">
-                            <h3 className="text-xl font-semibold tracking-tight" style={{ color: 'var(--story-ink)' }}>
-                              {project.title}
-                            </h3>
-                            <ArrowUpRight
-                              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0"
-                              style={{ color: 'var(--story-accent)' }}
-                            />
-                          </div>
-                          <p className="text-sm leading-relaxed" style={{ color: 'var(--story-ink-soft)' }}>
-                            {project.summary}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums" style={{ color: 'var(--story-muted)' }}>
-                          {project.impactLabel && (
-                            <>
-                              <span style={{ color: 'var(--story-accent)' }}>{project.impactLabel}</span>
-                              <span aria-hidden="true">·</span>
-                            </>
-                          )}
-                          <span>{project.language}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{project.year}</span>
-                        </div>
-                      </div>
-                    </SpotlightCard>
-                  </Reveal>
-                );
-              })}
-            </div>
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
           )}
 
-          {/* Hairline-Ruled Additional Case Studies */}
-          <Reveal className="reading-panel rounded-2xl p-6 sm:p-8">
-            <div className="flex items-end justify-between pb-4 border-b" style={{ borderColor: 'var(--story-border)' }}>
-              <h3 className="text-lg font-medium" style={{ color: 'var(--story-ink)' }}>
-                Additional Systems &amp; Research
-              </h3>
-              <span className="text-xs font-mono" style={{ color: 'var(--story-muted)' }}>
-                {category === 'All' ? 'Selected Index' : category}
-              </span>
-            </div>
+          <button
+            type="button"
+            onClick={handleToggleAudio}
+            aria-label={audioOn ? 'Mute paper & stamp sounds' : 'Enable paper & stamp sounds'}
+            title={audioOn ? 'Mute audio' : 'Enable page-turn & stamp sound'}
+            data-cursor={audioOn ? 'Mute' : 'Sound'}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFBE76]/30 bg-[#0B3123]/80 text-[#F5EFE0] hover:bg-[#144B36] transition-colors shrink-0"
+          >
+            {audioOn ? <Volume2 className="h-3.5 w-3.5 text-[#DFBE76]" /> : <VolumeX className="h-3.5 w-3.5 opacity-80" />}
+          </button>
+        </div>
+      </header>
 
-            {allArchive.length === 0 ? (
-              <p className="py-12 text-sm" style={{ color: 'var(--story-muted)' }}>
-                No case studies match this filter.
-              </p>
-            ) : (
-              <div className="divide-y" style={{ borderColor: 'var(--story-border)' }}>
-                {allArchive.map((project) => (
-                  <button
-                    key={project.id}
-                    type="button"
-                    onClick={() => openProject(project)}
-                    data-cursor="Inspect"
-                    style={{ borderColor: 'var(--story-border)' }}
-                    className="group grid w-full grid-cols-1 md:grid-cols-12 items-baseline gap-2 md:gap-6 py-5 text-left px-2 -mx-2 rounded-lg transition-opacity hover:opacity-80"
-                  >
-                    <span className="md:col-span-4 text-base font-medium" style={{ color: 'var(--story-ink)' }}>
-                      {project.title}
-                    </span>
-                    <span className="md:col-span-5 text-sm line-clamp-2 md:line-clamp-1" style={{ color: 'var(--story-ink-soft)' }}>
-                      {project.summary}
-                    </span>
-                    <span
-                      className="md:col-span-3 flex items-center md:justify-end gap-2 text-xs font-mono tabular-nums whitespace-nowrap"
-                      style={{ color: 'var(--story-muted)' }}
-                    >
-                      <span>{project.impactLabel || project.language}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--story-accent)' }} />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </Reveal>
-        </section>
-
-        {/* 02. Architecture & Embedded HTML Lab (Golden Hour) */}
-        <ProjectDeepDive />
-
-        {/* 03. Experience & Education (Twilight / Dusk) */}
-        <section id="experience" className="mx-auto max-w-[1200px] px-6 py-24 sm:py-32 border-t story-divider space-y-12">
-          <StoryChapterBand
-            numeral="III"
-            time="19:00"
-            chapter="Twilight"
-            line="As the lanterns come alive, models move out of notebooks into real teams and classrooms."
-          />
-          <Reveal variant="up" className="space-y-3 max-w-2xl reading-panel rounded-2xl p-7 sm:p-8">
-            <p className="text-xs font-mono" style={{ color: 'var(--story-accent)' }}>
-              03. Experience &amp; Education
-            </p>
-            <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight" style={{ color: 'var(--story-ink)' }}>
-              Track record across industry and instruction.
-            </h2>
-          </Reveal>
-
-          <div className="reading-panel rounded-2xl px-6 sm:px-10 divide-y" style={{ borderColor: 'var(--story-border)' }}>
-            {EXPERIENCE_ITEMS.map((exp, idx) => (
-              <Reveal key={exp.id} delay={idx * 75}>
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 py-10">
-                  <div className="lg:col-span-4 space-y-1.5">
-                    <p className="text-xs font-mono tabular-nums" style={{ color: 'var(--story-accent)' }}>
-                      {exp.period}
-                    </p>
-                    <h3 className="text-xl font-semibold" style={{ color: 'var(--story-ink)' }}>{exp.role}</h3>
-                    <p className="text-sm" style={{ color: 'var(--story-muted)' }}>
-                      {exp.organization} · {exp.location}
-                    </p>
-                  </div>
-
-                  <div className="lg:col-span-8 space-y-5">
-                    <p className="text-base leading-relaxed" style={{ color: 'var(--story-ink)' }}>
-                      {exp.summary}
-                    </p>
-                    <ul className="space-y-2.5 text-sm leading-relaxed" style={{ color: 'var(--story-ink-soft)' }}>
-                      {exp.achievements.map((item) => (
-                        <li key={item} className="flex items-start gap-3">
-                          <span
-                            className="mt-2 h-1.5 w-1.5 rounded-full shrink-0"
-                            style={{ backgroundColor: 'var(--story-accent)' }}
-                            aria-hidden="true"
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="pt-1 text-xs font-mono" style={{ color: 'var(--story-muted)' }}>
-                      {exp.stack.join(' · ')}
-                    </p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-            {EDUCATION_ITEMS.map((edu) => (
-              <div key={edu.id} className="reading-panel rounded-2xl p-7 space-y-2">
-                <p className="text-xs font-mono tabular-nums" style={{ color: 'var(--story-muted)' }}>{edu.period}</p>
-                <h3 className="text-lg font-semibold" style={{ color: 'var(--story-ink)' }}>{edu.degree}</h3>
-                <p className="text-sm" style={{ color: 'var(--story-accent)' }}>{edu.institution}</p>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--story-ink-soft)' }}>{edu.note}</p>
-              </div>
-            ))}
-          </Reveal>
-        </section>
-
-        {/* 04. About & Practice (Blue Hour) */}
-        <section id="about" className="mx-auto max-w-[1200px] px-6 py-24 sm:py-32 border-t story-divider space-y-10">
-          <StoryChapterBand
-            numeral="IV"
-            time="20:45"
-            chapter="Blue Hour"
-            line="Between research papers and production code, curiosity stays steady."
-          />
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-start gap-12 lg:gap-16">
-            <Reveal variant="right" className="lg:col-span-5 lg:sticky lg:top-28">
-              <TiltPortrait className="w-full max-w-[380px]" caption={`${PROFILE.education} · ${PROFILE.experience}`} />
-            </Reveal>
-
-            <Reveal variant="left" className="lg:col-span-7 reading-panel rounded-2xl p-7 sm:p-10 space-y-10" delay={90}>
-              <div className="space-y-4">
-                <p className="text-xs font-mono" style={{ color: 'var(--story-accent)' }}>04. About &amp; Practice</p>
-                <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight" style={{ color: 'var(--story-ink)' }}>
-                  The person behind the models.
-                </h2>
-                <blockquote className="pt-2 font-serif italic text-2xl sm:text-3xl leading-snug" style={{ color: 'var(--story-ink)' }}>
-                  &ldquo;{PROFILE.manifesto}&rdquo;
-                </blockquote>
-              </div>
-
-              <div className="space-y-5 text-base leading-relaxed max-w-2xl" style={{ color: 'var(--story-ink-soft)' }}>
-                {PROFILE.aboutParagraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
-
-              <div className="pt-8 border-t space-y-6" style={{ borderColor: 'var(--story-border)' }}>
-                <h3 className="text-lg font-medium" style={{ color: 'var(--story-ink)' }}>Current Research Focus</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8">
-                  {ROADMAP_PILLARS.map((pillar) => (
-                    <div key={pillar.index} className="space-y-1.5">
-                      <p className="text-xs font-mono tabular-nums" style={{ color: 'var(--story-accent)' }}>
-                        {pillar.index}
-                      </p>
-                      <h4 className="text-base font-semibold" style={{ color: 'var(--story-ink)' }}>{pillar.title}</h4>
-                      <p className="text-sm leading-relaxed" style={{ color: 'var(--story-ink-soft)' }}>
-                        {pillar.description}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* 05. Technical Universe */}
-        <section id="stack" className="mx-auto max-w-[1200px] px-6 py-24 sm:py-32 border-t story-divider space-y-12">
-          <StoryChapterBand
-            numeral="V"
-            time="22:10"
-            chapter="Late Evening"
-            line="Tools shift with the season; sound statistical thinking endures."
-          />
-          <Reveal variant="up" className="space-y-3 max-w-2xl reading-panel rounded-2xl p-7 sm:p-8">
-            <p className="text-xs font-mono" style={{ color: 'var(--story-accent)' }}>05. Technical Universe</p>
-            <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight" style={{ color: 'var(--story-ink)' }}>
-              Tools are the medium. Thinking is the craft.
-            </h2>
-          </Reveal>
-
-          <Reveal variant="scale">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 rounded-2xl overflow-hidden reading-panel">
-              {TECH_GROUPS.map((group) => (
-                <div
-                  key={group.index}
-                  className="flex flex-col justify-between gap-6 p-7 sm:p-8 border-r border-b"
-                  style={{ borderColor: 'var(--story-border)' }}
-                >
-                  <div className="space-y-2">
-                    <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--story-accent)' }}>
-                      {group.index}
-                    </span>
-                    <h3 className="text-xl font-semibold tracking-tight" style={{ color: 'var(--story-ink)' }}>
-                      {group.title}
-                    </h3>
-                    <p className="text-xs" style={{ color: 'var(--story-muted)' }}>{group.caption}</p>
-                  </div>
-                  <p className="text-sm leading-relaxed" style={{ color: 'var(--story-ink-soft)' }}>
-                    {group.items.join(' · ')}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </section>
-
-        {/* 06. Contact / Hire Me (Starry Midnight Chapter) */}
-        <section
-          id="contact"
-          className="mx-auto max-w-[1200px] px-6 pt-24 pb-36 sm:pt-32 sm:pb-40 border-t story-divider space-y-10"
-        >
-          <StoryChapterBand
-            numeral="VI"
-            time="23:30"
-            chapter="Midnight"
-            line="Under a quiet sky, the next build begins with a single conversation."
-          />
-          <Reveal variant="scale" className="reading-panel rounded-2xl p-8 sm:p-12 space-y-10">
-            <div className="max-w-3xl space-y-5">
-              <p className="text-xs font-mono" style={{ color: 'var(--story-accent)' }}>
-                23:30 · Midnight · 06. Hire &amp; Collaborate
-              </p>
-              <h2 className="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.05]" style={{ color: 'var(--story-ink)' }}>
-                Ready to build{' '}
-                <span className="font-serif italic font-normal" style={{ color: 'var(--story-accent)' }}>
-                  high-impact
-                </span>{' '}
-                AI systems together?
-              </h2>
-              <p className="text-base sm:text-lg max-w-xl leading-relaxed" style={{ color: 'var(--story-ink-soft)' }}>
-                Available for Data Scientist, AI/ML Engineer, and Applied GenAI roles—plus technical workshops and consulting.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4">
-              <Magnetic strength={0.22}>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  data-cursor="Copy"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-medium rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
-                  style={{
-                    backgroundColor: 'var(--story-accent)',
-                    color: 'var(--story-accent-ink)',
-                  }}
-                >
-                  {copiedEmail ? <Check className="h-4 w-4" /> : <Mail className="h-4 w-4" />}
-                  <span>{copiedEmail ? 'Email Copied' : PROFILE.email}</span>
-                  {!copiedEmail && <Copy className="h-3.5 w-3.5 opacity-75" />}
-                </button>
-              </Magnetic>
-              <Magnetic strength={0.18}>
-                <a
-                  href={PROFILE.linkedinUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => soundEngine.playClick()}
-                  data-cursor="LinkedIn"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-medium rounded-lg border transition-opacity hover:opacity-80 whitespace-nowrap shrink-0"
-                  style={{
-                    borderColor: 'var(--story-border-strong)',
-                    backgroundColor: 'var(--story-chip)',
-                    color: 'var(--story-ink)',
-                  }}
-                >
-                  <Linkedin className="h-4 w-4" />
-                  <span>LinkedIn</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-              </Magnetic>
-              <Magnetic strength={0.18}>
-                <a
-                  href={PROFILE.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => soundEngine.playClick()}
-                  data-cursor="GitHub"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-medium rounded-lg border transition-opacity hover:opacity-80 whitespace-nowrap shrink-0"
-                  style={{
-                    borderColor: 'var(--story-border-strong)',
-                    backgroundColor: 'var(--story-chip)',
-                    color: 'var(--story-ink)',
-                  }}
-                >
-                  <Github className="h-4 w-4" />
-                  <span>GitHub</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-              </Magnetic>
-            </div>
-
-            <footer
-              className="pt-8 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
-              style={{ borderColor: 'var(--story-border)', color: 'var(--story-muted)' }}
-            >
-              <p>
-                &copy; {new Date().getFullYear()} {PROFILE.name} · {PROFILE.location}
-              </p>
-              <p>Learn deeply. Build boldly. Share generously.</p>
-            </footer>
-          </Reveal>
-        </section>
+      {/* Main Centered Physical Passport Book on Emerald Felt Desk */}
+      <main className="relative z-10 flex-1 min-h-0 flex items-center justify-center py-4 sm:py-6">
+        <PassportBook
+          mode={mode}
+          spreadIndex={spreadIndex}
+          mobilePageIndex={mobilePageIndex}
+          isDesktop={isDesktop}
+          lab={lab}
+          handlers={{
+            onOpenProject: openProject,
+            onJumpToCover: () => {
+              soundEngine.playCoverFlip(false);
+              setMode('cover');
+            },
+            onOpenIndex: () => setContentsOpen(true),
+          }}
+          onOpenFromCover={openFromCover}
+          onReopenFromBack={reopenFromBack}
+          onTurnSpread={handleTurnSpread}
+          onTurnMobilePage={handleTurnMobilePage}
+          flipRequest={flipRequest}
+        />
       </main>
 
-      {/* Minimal vertical chapter progress rail on wide screens */}
-      <StoryChapterRail storyProgress={storyProgress} onJumpChapter={handleJumpChapter} />
+      {/* Quiet Bottom Spread Indicator Strip */}
+      <footer className="relative z-30 shrink-0 h-11 px-4 sm:px-6 flex items-center justify-center gap-3">
+        <div className="flex items-center gap-1.5" role="tablist" aria-label="Passport spreads">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playCoverFlip(false);
+              setMode('cover');
+            }}
+            aria-label="Front Cover"
+            className={`h-2 rounded-full transition-all ${
+              mode === 'cover' ? 'w-6 bg-[#DFBE76]' : 'w-2 bg-[#F5EFE0]/35 hover:bg-[#F5EFE0]/65'
+            }`}
+          />
+          {SPREAD_META.map((s) => {
+            const active = mode === 'open' && spreadIndex === s.index;
+            return (
+              <button
+                key={s.index}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={`Pages ${s.pageRange}: ${s.label}`}
+                title={`Pages ${s.pageRange} · ${s.label}`}
+                onClick={() => jumpToSpread(s.index)}
+                className={`h-2 rounded-full transition-all ${
+                  active ? 'w-6 bg-[#DFBE76]' : 'w-2 bg-[#F5EFE0]/35 hover:bg-[#F5EFE0]/65'
+                }`}
+              />
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playCoverFlip(false);
+              setMode('back');
+            }}
+            aria-label="Back Cover"
+            className={`h-2 rounded-full transition-all ${
+              mode === 'back' ? 'w-6 bg-[#DFBE76]' : 'w-2 bg-[#F5EFE0]/35 hover:bg-[#F5EFE0]/65'
+            }`}
+          />
+        </div>
+      </footer>
 
-      {/* Story Time Navigation Dock (Morning -> Clear Sky -> Golden Hour -> Twilight -> Blue Hour -> Midnight) */}
-      <SceneDock
-        storyProgress={storyProgress}
-        onJumpChapter={handleJumpChapter}
-        audioOn={audioOn}
-        onToggleAudio={handleToggleAudio}
-        collapsed={dockCollapsed}
-        onToggleCollapsed={() => setDockCollapsed((c) => !c)}
-      />
+      {/* Cream Parchment Table of Contents Modal */}
+      {contentsOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Passport table of contents"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-[#051B12]/80"
+          onClick={() => setContentsOpen(false)}
+        >
+          <div
+            className="passport-paper relative w-full max-w-2xl max-h-[85vh] overflow-y-auto paper-scroll rounded-2xl border-2 border-[#191614]/25 shadow-2xl p-6 sm:p-8 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 pb-3 border-b border-dashed border-[#1F2421]/25">
+              <div>
+                <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#B63D2E]">
+                  2026 Builder Passport
+                </p>
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F2421]">
+                  Table of Contents
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setContentsOpen(false)}
+                aria-label="Close table of contents"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1F2421]/25 text-[#1F2421] hover:bg-[#EAE0C8]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-      {/* Fullscreen Case Study Modal */}
+            <div className="divide-y divide-dashed divide-[#1F2421]/20">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playCoverFlip(false);
+                  setMode('cover');
+                  setContentsOpen(false);
+                }}
+                className="flex w-full items-baseline justify-between gap-4 py-3 text-left hover:bg-[#EAE0C8] px-2 -mx-2 rounded transition-colors"
+              >
+                <span className="font-serif text-base font-medium text-[#1F2421]">
+                  Front Leather Cover
+                </span>
+                <span className="font-mono text-[11px] text-[#656054]">Cover</span>
+              </button>
+
+              {SPREAD_META.map((s) => {
+                const active = mode === 'open' && spreadIndex === s.index;
+                return (
+                  <button
+                    key={s.index}
+                    type="button"
+                    onClick={() => jumpToSpread(s.index)}
+                    className={`flex w-full items-baseline justify-between gap-4 py-3 text-left px-2 -mx-2 rounded transition-colors ${
+                      active ? 'bg-[#E6DAC0]' : 'hover:bg-[#EAE0C8]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="font-serif text-base font-semibold text-[#1F2421]">{s.label}</p>
+                      <p className="text-xs text-[#5C584D] truncate">
+                        {s.leftTitle} · {s.rightTitle}
+                      </p>
+                    </div>
+                    <span className="font-mono text-[11px] tabular-nums text-[#B63D2E] shrink-0">
+                      P.{s.pageRange}
+                    </span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playCoverFlip(false);
+                  setMode('back');
+                  setContentsOpen(false);
+                }}
+                className="flex w-full items-baseline justify-between gap-4 py-3 text-left hover:bg-[#EAE0C8] px-2 -mx-2 rounded transition-colors"
+              >
+                <span className="font-serif text-base font-medium text-[#1F2421]">
+                  Back Leather Cover
+                </span>
+                <span className="font-mono text-[11px] text-[#656054]">End</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Cream Parchment Case Study Dossier Modal */}
       <ProjectLightbox project={selectedProject} onClose={closeProject} />
     </div>
   );

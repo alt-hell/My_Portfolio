@@ -367,6 +367,135 @@ class ProceduralSoundEngine {
     osc.stop(now + 0.1);
   }
 
+  /** Realistic filtered-noise cotton paper page-turn rustle */
+  public playPageTurn(direction = 1): void {
+    this.pulseEnergy = Math.min(1, this.pulseEnergy + 0.35);
+    if (!this.enabled) return;
+    const ctx = this.ctx;
+    if (!ctx || !this.masterGain || !this.noiseBuffer || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(direction >= 0 ? 1150 : 2100, now);
+    bp.frequency.exponentialRampToValueAtTime(direction >= 0 ? 2900 : 980, now + 0.16);
+    bp.frequency.exponentialRampToValueAtTime(1400, now + 0.34);
+
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.0001, now);
+    nGain.gain.linearRampToValueAtTime(0.18, now + 0.06);
+    nGain.gain.linearRampToValueAtTime(0.11, now + 0.18);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+    src.connect(bp);
+    bp.connect(nGain);
+    nGain.connect(this.masterGain);
+    src.start(now);
+    src.stop(now + 0.38);
+  }
+
+  /** Warm low thud + rustle when opening or closing the stitched leather cover */
+  public playCoverFlip(opening = true): void {
+    if (!this.enabled) return;
+    const ctx = this.ctx;
+    if (!ctx || !this.masterGain || ctx.state !== 'running') return;
+    this.playPageTurn(opening ? 1 : -1);
+
+    const now = ctx.currentTime;
+    const thud = ctx.createOscillator();
+    const g = ctx.createGain();
+    thud.type = 'sine';
+    thud.frequency.setValueAtTime(opening ? 110 : 145, now + 0.12);
+    thud.frequency.exponentialRampToValueAtTime(48, now + 0.32);
+    g.gain.setValueAtTime(0.0001, now + 0.12);
+    g.gain.linearRampToValueAtTime(0.16, now + 0.135);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+    thud.connect(g);
+    g.connect(this.masterGain);
+    thud.start(now + 0.12);
+    thud.stop(now + 0.36);
+  }
+
+  /** Muffled rubber-stamp ink thump onto cream paper */
+  public playStampThump(): void {
+    if (!this.enabled) return;
+    const ctx = this.ctx;
+    if (!ctx || !this.masterGain || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(165, now);
+    osc.frequency.exponentialRampToValueAtTime(62, now + 0.085);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.14, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  }
+
+  /** Delicate peel/place vinyl sticker tick */
+  public playStickerTick(drop = false): void {
+    if (!this.enabled) return;
+    const ctx = this.ctx;
+    if (!ctx || !this.masterGain || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(drop ? 340 : 620, now);
+    osc.frequency.exponentialRampToValueAtTime(drop ? 190 : 880, now + 0.055);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.06, now + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+
+  /** Soft filtered fountain-pen nib gliding across cotton parchment */
+  public playPenScratch(): void {
+    if (!this.enabled) return;
+    const ctx = this.ctx;
+    if (!ctx || !this.masterGain || !this.noiseBuffer || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    src.loop = true;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 3.2;
+    bp.frequency.setValueAtTime(2400, now);
+    bp.frequency.linearRampToValueAtTime(3200, now + 0.6);
+    bp.frequency.linearRampToValueAtTime(2100, now + 1.4);
+    bp.frequency.linearRampToValueAtTime(2800, now + 1.9);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.042, now + 0.08);
+    g.gain.linearRampToValueAtTime(0.025, now + 0.55);
+    g.gain.linearRampToValueAtTime(0.045, now + 1.15);
+    g.gain.linearRampToValueAtTime(0.032, now + 1.75);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(this.masterGain);
+    src.start(now);
+    src.stop(now + 2.15);
+  }
+
   public sampleEnergy(deltaSec: number): number {
     this.pulseEnergy = Math.max(0, this.pulseEnergy - deltaSec * 1.4);
     if (!this.enabled || !this.analyser || !this.frequencyBins) {
