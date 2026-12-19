@@ -8,10 +8,10 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundEngine } from './audio/soundEngine';
-import { CustomCursor } from './components/CustomCursor';
 import { type BookMode, PassportBook } from './components/PassportBook';
 import { SPREAD_META, usePassportLabState } from './components/PassportPages';
 import { ProjectLightbox } from './components/ProjectLightbox';
+import { RoyalPenInkCanvas } from './components/RoyalPenInkCanvas';
 import { StickerLayer } from './components/StickerLayer';
 import { PROFILE, type ProjectItem } from './data/portfolio';
 
@@ -255,8 +255,8 @@ export default function App() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Trailing-physics custom cursor */}
-      <CustomCursor />
+      {/* Full-page royal fountain pen ink ribbon & gold nib cursor */}
+      <RoyalPenInkCanvas />
 
       {/* Playful draggable die-cut stickers resting around the emerald felt desk */}
       <StickerLayer visible={stickersVisible} resetSignal={stickerResetCount} />

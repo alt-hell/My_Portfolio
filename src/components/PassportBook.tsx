@@ -28,7 +28,7 @@ interface PassportBookProps {
 
 const TOTAL_SPREADS = 7;
 const TOTAL_PAGES = 14;
-const FLIP_MS = 640;
+const FLIP_MS = 760;
 
 /**
  * Physical 3D Passport Book supporting true two-page cream parchment spreads with
@@ -111,7 +111,7 @@ export function PassportBook({
   if (mode === 'cover') {
     return (
       <div className="book-perspective relative flex items-center justify-center">
-        <div className="relative w-[min(90vw,415px)] h-[min(74dvh,575px)]">
+        <div className="relative w-[min(90vw,440px)] h-[min(76dvh,610px)]">
           {/* Subtle stacked cream page edges visible on right edge of closed passport */}
           <div
             aria-hidden="true"
@@ -127,7 +127,7 @@ export function PassportBook({
   if (mode === 'back') {
     return (
       <div className="book-perspective relative flex items-center justify-center">
-        <div className="relative w-[min(90vw,415px)] h-[min(74dvh,575px)]">
+        <div className="relative w-[min(90vw,440px)] h-[min(76dvh,610px)]">
           <div
             aria-hidden="true"
             className="book-edge-left absolute top-3 bottom-3 -left-2.5 w-3 rounded-l-[4px] shadow-md"
@@ -235,8 +235,8 @@ export function PassportBook({
         <ChevronRight className="h-5 w-5" />
       </button>
 
-      {/* Leather outer binding shell */}
-      <div className="passport-leather relative rounded-[20px] p-2.5 sm:p-3.5 w-[min(86vw,960px)] h-[min(75dvh,600px)]">
+      {/* Leather outer binding shell — generously proportioned so large editorial type breathes */}
+      <div className="passport-leather relative rounded-[22px] p-2.5 sm:p-3.5 w-[min(89vw,1060px)] h-[min(78dvh,645px)]">
         {/* Stacked parchment edges showing physical thickness */}
         <div aria-hidden="true" className="book-edge-left absolute top-5 bottom-5 left-1.5 w-2 rounded-l-sm opacity-90" />
         <div aria-hidden="true" className="book-edge-right absolute top-5 bottom-5 right-1.5 w-2 rounded-r-sm opacity-90" />
