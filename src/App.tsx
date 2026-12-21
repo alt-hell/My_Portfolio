@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundEngine } from './audio/soundEngine';
+import { DraftingDeskBackdrop } from './components/DraftingDeskBackdrop';
 import { type BookMode, PassportBook } from './components/PassportBook';
 import { SPREAD_META, usePassportLabState } from './components/PassportPages';
 import { ProjectLightbox } from './components/ProjectLightbox';
@@ -45,6 +46,20 @@ export default function App() {
     return () => mq.removeEventListener('change', sync);
   }, []);
 
+  // Auto-unlock crisp page-flip sound on first pointer/key gesture unless the user mutes it
+  useEffect(() => {
+    const unlock = async () => {
+      const active = await soundEngine.unlockOnGesture();
+      if (active) setAudioOn(true);
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true, once: true });
+    window.addEventListener('keydown', unlock, { passive: true, once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
+
   useEffect(() => {
     return () => {
       soundEngine.dispose();
@@ -52,7 +67,10 @@ export default function App() {
   }, []);
 
   const openFromCover = useCallback(() => {
-    soundEngine.playCoverFlip(true);
+    soundEngine.unlockOnGesture().then((ok) => {
+      if (ok) setAudioOn(true);
+      soundEngine.playCoverFlip(true);
+    });
     setSpreadIndex(0);
     setMobilePageIndex(0);
     setMode('open');
@@ -160,7 +178,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [contentsOpen, selectedProject, stepNext, stepPrev]);
 
-  // Smooth scroll-wheel / trackpad page turning (respects inner scroll on taller passport pages)
+  // Smooth scroll-wheel / trackpad page turning — zero inner scrolling, every scroll flips a page
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       if (selectedProject || contentsOpen) return;
@@ -169,23 +187,14 @@ export default function App() {
 
       const deltaY = e.deltaY;
       const deltaX = e.deltaX;
-      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 28) {
+      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 24) {
         wheelLockRef.current = now;
         if (deltaX > 0) stepNext();
         else stepPrev();
         return;
       }
 
-      if (Math.abs(deltaY) < 26) return;
-
-      const targetEl = e.target instanceof Element ? e.target.closest('.paper-scroll') : null;
-      if (targetEl instanceof HTMLElement) {
-        const atTop = targetEl.scrollTop <= 2;
-        const atBottom = targetEl.scrollTop + targetEl.clientHeight >= targetEl.scrollHeight - 4;
-        if ((deltaY > 0 && !atBottom) || (deltaY < 0 && !atTop)) {
-          return;
-        }
-      }
+      if (Math.abs(deltaY) < 22) return;
 
       wheelLockRef.current = now;
       if (deltaY > 0) stepNext();
@@ -251,18 +260,26 @@ export default function App() {
 
   return (
     <div
-      className="emerald-felt-desk relative h-[100dvh] w-screen overflow-hidden flex flex-col select-none"
+      className="relative h-[100dvh] w-screen overflow-hidden flex flex-col select-none"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
+      {/* Dynamic drafting desk changing color per page with sliding rulers, scales & moving ink */}
+      <DraftingDeskBackdrop
+        mode={mode}
+        spreadIndex={spreadIndex}
+        mobilePageIndex={mobilePageIndex}
+        isDesktop={isDesktop}
+      />
+
       {/* Full-page royal fountain pen ink ribbon & gold nib cursor */}
       <RoyalPenInkCanvas />
 
       {/* Playful draggable die-cut stickers resting around the emerald felt desk */}
       <StickerLayer visible={stickersVisible} resetSignal={stickerResetCount} />
 
-      {/* Minimal Top Bar resting quietly on the emerald desk */}
-      <header className="relative z-30 shrink-0 h-14 px-4 sm:px-6 flex items-center justify-between gap-4 border-b border-[#DFBE76]/15">
+      {/* Minimal Top Bar resting quietly above the sliding brass ruler */}
+      <header className="relative z-30 shrink-0 h-12 px-4 sm:px-6 flex items-center justify-between gap-4 border-b border-[#DFBE76]/15">
         <button
           type="button"
           onClick={() => {
@@ -322,8 +339,8 @@ export default function App() {
           <button
             type="button"
             onClick={handleToggleAudio}
-            aria-label={audioOn ? 'Mute paper & stamp sounds' : 'Enable paper & stamp sounds'}
-            title={audioOn ? 'Mute audio' : 'Enable page-turn & stamp sound'}
+            aria-label={audioOn ? 'Mute page-flip sound effects' : 'Enable page-flip sound effects'}
+            title={audioOn ? 'Mute flip sounds' : 'Enable flip sounds'}
             data-cursor={audioOn ? 'Mute' : 'Sound'}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFBE76]/30 bg-[#0B3123]/80 text-[#F5EFE0] hover:bg-[#144B36] transition-colors shrink-0"
           >
@@ -332,8 +349,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Centered Physical Passport Book on Emerald Felt Desk */}
-      <main className="relative z-10 flex-1 min-h-0 flex items-center justify-center py-4 sm:py-6">
+      {/* Main Centered Large Physical Passport Book */}
+      <main className="relative z-10 flex-1 min-h-0 flex items-center justify-center py-2 sm:py-3">
         <PassportBook
           mode={mode}
           spreadIndex={spreadIndex}
@@ -357,7 +374,7 @@ export default function App() {
       </main>
 
       {/* Quiet Bottom Spread Indicator Strip */}
-      <footer className="relative z-30 shrink-0 h-11 px-4 sm:px-6 flex items-center justify-center gap-3">
+      <footer className="relative z-30 shrink-0 h-9 px-4 sm:px-6 flex items-center justify-center gap-3">
         <div className="flex items-center gap-1.5" role="tablist" aria-label="Passport spreads">
           <button
             type="button"

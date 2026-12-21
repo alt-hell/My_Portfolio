@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useState } from 'react';
+import { soundEngine } from '../audio/soundEngine';
 
 interface PageStickerProps {
   label: string;
@@ -12,8 +13,8 @@ interface PageStickerProps {
 }
 
 /**
- * Die-cut vinyl & archival travel sticker pasted cleanly directly inside the cream
- * passport pages with a crisp white edge, soft paper shadow, and playful peel settle.
+ * Interactive die-cut vinyl & archival travel sticker inside the cream passport
+ * pages. Hover lifts it slightly; clicking pops it with a tactile bounce & tick.
  */
 export function PageSticker({
   label,
@@ -25,6 +26,9 @@ export function PageSticker({
   delayMs = 260,
   className = '',
 }: PageStickerProps) {
+  const [bounced, setBounced] = useState(0);
+  const [angle, setAngle] = useState(rot);
+
   const shapeCls =
     shape === 'circle'
       ? 'h-16 w-16 rounded-full flex flex-col items-center justify-center text-center'
@@ -32,18 +36,32 @@ export function PageSticker({
         ? 'px-3 py-1.5 rounded-md'
         : 'px-3.5 py-1.5 rounded-full';
 
+  const handleTap = () => {
+    soundEngine.playStickerTick(true);
+    setAngle((a) => (a === rot ? rot + (rot >= 0 ? -7 : 7) : rot));
+    setBounced((b) => b + 1);
+  };
+
   return (
-    <div
+    <button
+      key={bounced}
+      type="button"
+      onClick={handleTap}
+      data-cursor="Pop"
+      title="Tap sticker"
+      aria-label={`${label} sticker`}
       style={
         {
           backgroundColor: bg,
           color: fg,
           borderColor: '#FFFDF8',
-          '--sticker-rot': `${rot}deg`,
-          animationDelay: `${delayMs}ms`,
+          '--sticker-rot': `${angle}deg`,
+          animationDelay: bounced === 0 ? `${delayMs}ms` : '0ms',
         } as CSSProperties
       }
-      className={`sticker-pop inline-flex flex-col items-center justify-center border-[3px] font-mono select-none shadow-[0_5px_12px_rgba(24,20,12,0.22)] pointer-events-none ${shapeCls} ${className}`}
+      className={`${
+        bounced === 0 ? 'sticker-pop' : 'sticker-bounce'
+      } inline-flex flex-col items-center justify-center border-[3px] font-mono select-none shadow-[0_5px_12px_rgba(24,20,12,0.22)] hover:shadow-[0_10px_20px_rgba(24,20,12,0.32)] transition-shadow ${shapeCls} ${className}`}
     >
       <span className="text-[9.5px] font-semibold tracking-[0.09em] leading-none whitespace-nowrap">
         {label}
@@ -53,6 +71,6 @@ export function PageSticker({
           {sub}
         </span>
       )}
-    </div>
+    </button>
   );
 }

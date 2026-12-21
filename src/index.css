@@ -183,67 +183,212 @@
   perspective: 2200px;
 }
 
+/* Realistic curved bowed 3D page-curl turning animations */
 @keyframes page-flip-forward {
   0% {
-    transform: rotateY(0deg);
+    transform: rotateY(0deg) skewY(0deg) scaleX(1) translateZ(0px);
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+  24% {
+    transform: rotateY(-38deg) skewY(-4.5deg) scaleX(0.95) translateZ(26px);
+    border-top-right-radius: 34px;
+    border-bottom-right-radius: 44px;
+  }
+  50% {
+    transform: rotateY(-90deg) skewY(-6.5deg) scaleX(0.92) translateZ(56px);
+    border-top-right-radius: 46px;
+    border-bottom-right-radius: 56px;
+  }
+  76% {
+    transform: rotateY(-142deg) skewY(4deg) scaleX(0.95) translateZ(26px);
+    border-top-right-radius: 30px;
+    border-bottom-right-radius: 38px;
   }
   100% {
-    transform: rotateY(-180deg);
+    transform: rotateY(-180deg) skewY(0deg) scaleX(1) translateZ(0px);
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
   }
 }
 
 @keyframes page-flip-backward {
   0% {
-    transform: rotateY(0deg);
+    transform: rotateY(0deg) skewY(0deg) scaleX(1) translateZ(0px);
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+  }
+  24% {
+    transform: rotateY(38deg) skewY(4.5deg) scaleX(0.95) translateZ(26px);
+    border-top-left-radius: 34px;
+    border-bottom-left-radius: 44px;
+  }
+  50% {
+    transform: rotateY(90deg) skewY(6.5deg) scaleX(0.92) translateZ(56px);
+    border-top-left-radius: 46px;
+    border-bottom-left-radius: 56px;
+  }
+  76% {
+    transform: rotateY(142deg) skewY(-4deg) scaleX(0.95) translateZ(26px);
+    border-top-left-radius: 30px;
+    border-bottom-left-radius: 38px;
   }
   100% {
-    transform: rotateY(180deg);
+    transform: rotateY(180deg) skewY(0deg) scaleX(1) translateZ(0px);
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
   }
+}
+
+@keyframes leaf-sheen-forward {
+  0% { opacity: 0; transform: translateX(95%); }
+  38% { opacity: 0.62; transform: translateX(8%); }
+  62% { opacity: 0.48; transform: translateX(-18%); }
+  100% { opacity: 0; transform: translateX(-95%); }
+}
+
+@keyframes leaf-sheen-backward {
+  0% { opacity: 0; transform: translateX(-95%); }
+  38% { opacity: 0.62; transform: translateX(-8%); }
+  62% { opacity: 0.48; transform: translateX(18%); }
+  100% { opacity: 0; transform: translateX(95%); }
+}
+
+@keyframes curl-cast-forward {
+  0% { opacity: 0; transform: translateX(35%) scaleX(0.7); }
+  45% { opacity: 0.44; transform: translateX(-12%) scaleX(1.15); }
+  100% { opacity: 0; transform: translateX(-55%) scaleX(0.7); }
+}
+
+@keyframes curl-cast-backward {
+  0% { opacity: 0; transform: translateX(-35%) scaleX(0.7); }
+  45% { opacity: 0.44; transform: translateX(12%) scaleX(1.15); }
+  100% { opacity: 0; transform: translateX(55%) scaleX(0.7); }
 }
 
 @keyframes single-page-in-next {
   0% {
-    opacity: 0.2;
-    transform: perspective(1400px) rotateY(18deg) translate3d(24px, 0, 0);
+    opacity: 0.28;
+    transform-origin: left center;
+    transform: perspective(1500px) rotateY(54deg) skewY(-3.5deg) scale(0.95);
+    border-top-right-radius: 36px;
+    border-bottom-right-radius: 46px;
   }
   100% {
     opacity: 1;
-    transform: perspective(1400px) rotateY(0deg) translate3d(0, 0, 0);
+    transform-origin: left center;
+    transform: perspective(1500px) rotateY(0deg) skewY(0deg) scale(1);
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
   }
 }
 
 @keyframes single-page-in-prev {
   0% {
-    opacity: 0.2;
-    transform: perspective(1400px) rotateY(-18deg) translate3d(-24px, 0, 0);
+    opacity: 0.28;
+    transform-origin: right center;
+    transform: perspective(1500px) rotateY(-54deg) skewY(3.5deg) scale(0.95);
+    border-top-left-radius: 36px;
+    border-bottom-left-radius: 46px;
   }
   100% {
     opacity: 1;
-    transform: perspective(1400px) rotateY(0deg) translate3d(0, 0, 0);
+    transform-origin: right center;
+    transform: perspective(1500px) rotateY(0deg) skewY(0deg) scale(1);
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
   }
 }
 
 @keyframes flip-shadow-sweep {
   0% { opacity: 0; }
-  38% { opacity: 0.34; }
+  42% { opacity: 0.44; }
   100% { opacity: 0; }
+}
+
+@keyframes ink-bloom-float-a {
+  0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
+  50% { transform: translate3d(48px, 32px, 0) scale(1.1); }
+}
+
+@keyframes ink-bloom-float-b {
+  0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
+  50% { transform: translate3d(-54px, -36px, 0) scale(1.12); }
+}
+
+@keyframes cover-settle {
+  0% {
+    opacity: 0.55;
+    transform: perspective(1800px) rotateY(-14deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes stamp-ripple {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes sticker-bounce {
+  0% { transform: scale(1) rotate(var(--sticker-rot, -6deg)); }
+  35% { transform: scale(1.22) rotate(calc(var(--sticker-rot, -6deg) + 9deg)); }
+  70% { transform: scale(0.95) rotate(calc(var(--sticker-rot, -6deg) - 4deg)); }
+  100% { transform: scale(1) rotate(var(--sticker-rot, -6deg)); }
+}
+
+.ink-bloom-a {
+  animation: ink-bloom-float-a 14s ease-in-out infinite;
+}
+
+.ink-bloom-b {
+  animation: ink-bloom-float-b 18s ease-in-out infinite;
+}
+
+.cover-settle {
+  animation: cover-settle 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .flip-leaf-forward {
   transform-origin: left center;
   transform-style: preserve-3d;
-  animation: page-flip-forward 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: page-flip-forward 780ms cubic-bezier(0.28, 0.84, 0.28, 1) forwards;
 }
 
 .flip-leaf-backward {
   transform-origin: right center;
   transform-style: preserve-3d;
-  animation: page-flip-backward 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: page-flip-backward 780ms cubic-bezier(0.28, 0.84, 0.28, 1) forwards;
+}
+
+.leaf-sheen-forward {
+  animation: leaf-sheen-forward 780ms cubic-bezier(0.28, 0.84, 0.28, 1) forwards;
+}
+
+.leaf-sheen-backward {
+  animation: leaf-sheen-backward 780ms cubic-bezier(0.28, 0.84, 0.28, 1) forwards;
+}
+
+.curl-cast-forward {
+  animation: curl-cast-forward 780ms cubic-bezier(0.28, 0.84, 0.28, 1) forwards;
+}
+
+.curl-cast-backward {
+  animation: curl-cast-backward 780ms cubic-bezier(0.28, 0.84, 0.28, 1) forwards;
 }
 
 .flip-face {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  border-radius: inherit;
 }
 
 .flip-face-back {
@@ -251,15 +396,54 @@
 }
 
 .flip-shadow-active {
-  animation: flip-shadow-sweep 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: flip-shadow-sweep 780ms cubic-bezier(0.28, 0.84, 0.28, 1) forwards;
 }
 
 .single-enter-next {
-  animation: single-page-in-next 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: single-page-in-next 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .single-enter-prev {
-  animation: single-page-in-prev 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: single-page-in-prev 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stamp-ripple {
+  animation: stamp-ripple 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sticker-bounce {
+  animation: sticker-bounce 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Interactive curled corner dog-ear inviting page turns */
+.corner-peel-right {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, transparent 48%, #DFD3B8 50%, #F7F1E2 62%, #E3D5B6 100%);
+  box-shadow: -4px -4px 10px rgba(24, 18, 10, 0.22);
+  border-top-left-radius: 6px;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), height 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+}
+
+.corner-peel-right:hover {
+  width: 68px;
+  height: 68px;
+  box-shadow: -8px -8px 18px rgba(24, 18, 10, 0.34);
+}
+
+.corner-peel-left {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(225deg, transparent 48%, #DFD3B8 50%, #F7F1E2 62%, #E3D5B6 100%);
+  box-shadow: 4px -4px 10px rgba(24, 18, 10, 0.22);
+  border-top-right-radius: 6px;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), height 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+}
+
+.corner-peel-left:hover {
+  width: 68px;
+  height: 68px;
+  box-shadow: 8px -8px 18px rgba(24, 18, 10, 0.34);
 }
 
 /* Die-cut in-book sticker playful peel-settle entrance */
@@ -364,11 +548,20 @@
 @media (prefers-reduced-motion: reduce) {
   .flip-leaf-forward,
   .flip-leaf-backward,
+  .leaf-sheen-forward,
+  .leaf-sheen-backward,
+  .curl-cast-forward,
+  .curl-cast-backward,
   .single-enter-next,
   .single-enter-prev,
   .stamp-thump,
+  .stamp-ripple,
+  .sticker-bounce,
   .marquee-track,
-  .flip-shadow-active {
+  .flip-shadow-active,
+  .ink-bloom-a,
+  .ink-bloom-b,
+  .cover-settle {
     animation: none !important;
   }
 }

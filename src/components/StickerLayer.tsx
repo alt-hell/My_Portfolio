@@ -15,17 +15,17 @@ interface StickerDef {
 }
 
 const DEFAULT_STICKERS: StickerDef[] = [
-  { id: 'py', label: 'PYTHON', sub: '3.12', x: 7, y: 20, rot: -11, bg: '#2B4278', fg: '#F5EFE0', accent: '#DFBE76', shape: 'ticket' },
-  { id: 'pt', label: 'PYTORCH', x: 6, y: 45, rot: 8, bg: '#B63D2E', fg: '#FAF5E8', shape: 'pill' },
-  { id: 'loc', label: 'IND · IN', sub: 'SURAT / INDORE', x: 8, y: 74, rot: -7, bg: '#F5EFE0', fg: '#1F2421', accent: '#1E6B68', shape: 'circle' },
-  { id: 'sql', label: 'SQL', sub: 'MY · PG', x: 91, y: 21, rot: 12, bg: '#1E6B68', fg: '#FAF5E8', shape: 'circle' },
-  { id: 'mlops', label: 'MLOPS', x: 92, y: 47, rot: -9, bg: '#DFBE76', fg: '#191614', shape: 'ticket' },
-  { id: 'genai', label: 'GEN AI', sub: 'RAG', x: 91, y: 73, rot: 10, bg: '#6B3A5E', fg: '#FAF5E8', shape: 'badge' },
-  { id: 'open', label: 'OPEN TO WORK', x: 18, y: 89, rot: -4, bg: '#F5EFE0', fg: '#B63D2E', shape: 'pill' },
-  { id: 'cv', label: 'CV & ONNX', x: 82, y: 89, rot: 5, bg: '#2F5D3A', fg: '#FAF5E8', shape: 'ticket' },
+  { id: 'py', label: 'PYTHON', sub: '3.12', x: 4.5, y: 20, rot: -11, bg: '#2B4278', fg: '#F5EFE0', accent: '#DFBE76', shape: 'ticket' },
+  { id: 'pt', label: 'PYTORCH', x: 4.2, y: 47, rot: 8, bg: '#B63D2E', fg: '#FAF5E8', shape: 'pill' },
+  { id: 'loc', label: 'IND · IN', sub: 'SURAT', x: 4.8, y: 74, rot: -7, bg: '#F5EFE0', fg: '#1F2421', accent: '#1E6B68', shape: 'circle' },
+  { id: 'sql', label: 'SQL', sub: 'MY · PG', x: 95.2, y: 20, rot: 12, bg: '#1E6B68', fg: '#FAF5E8', shape: 'circle' },
+  { id: 'mlops', label: 'MLOPS', x: 95.4, y: 47, rot: -9, bg: '#DFBE76', fg: '#191614', shape: 'ticket' },
+  { id: 'genai', label: 'GEN AI', sub: 'RAG', x: 95.2, y: 74, rot: 10, bg: '#6B3A5E', fg: '#FAF5E8', shape: 'badge' },
+  { id: 'open', label: 'OPEN TO WORK', x: 16, y: 92.5, rot: -3, bg: '#F5EFE0', fg: '#B63D2E', shape: 'pill' },
+  { id: 'cv', label: 'CV & ONNX', x: 84, y: 92.5, rot: 4, bg: '#2F5D3A', fg: '#FAF5E8', shape: 'ticket' },
 ];
 
-const STORAGE_KEY = 'sohail_passport_stickers_v1';
+const STORAGE_KEY = 'sohail_passport_stickers_v3';
 
 interface StickerLayerProps {
   visible: boolean;
